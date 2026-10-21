@@ -230,6 +230,19 @@ export class FinanceController {
   integrationStatus() {
     return this.integrations.status();
   }
+  @Get("platform/integration-jobs")
+  @PlatformPermission("finance")
+  @UseGuards(PlatformGuard)
+  commerceJobs(@Query() raw: unknown) {
+    return this.jobs.commerceList(parse(pageQuery, raw));
+  }
+  @Get("platform/stores/:id/commerce-policy")
+  @PlatformPermission("finance")
+  @UseGuards(PlatformGuard)
+  async readPolicy(@Param("id") id: string) {
+    await this.stores.byId(parse(idSchema, id));
+    return this.finance.policy(id);
+  }
   @Put("platform/stores/:id/commerce-policy")
   @PlatformPermission("finance")
   @UseGuards(PlatformGuard)

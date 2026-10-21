@@ -101,6 +101,12 @@ export class ReviewsController {
       v.text,
     );
   }
+  @Get("account/reviews") @UseGuards(SessionGuard) authored(
+    @Req() req: AuthRequest,
+    @Query() raw: unknown,
+  ) {
+    return this.reviews.authored(req.actor!.id, parse(pageQuery, raw));
+  }
   @Post("reviews/:id/reply") @UseGuards(SessionGuard) reply(
     @Param("id") id: string,
     @Req() req: AuthRequest,

@@ -10,6 +10,7 @@ import { ReservationSweeper } from "./infrastructure/reservation-sweeper";
 import {
   OrdersController,
   BuyerOrdersController,
+  AccountOrdersController,
 } from "./presentation/orders.controller";
 @Module({
   imports: [StoresModule, CatalogModule, UsersModule, CouponsModule],
@@ -18,7 +19,11 @@ import {
     ReservationSweeper,
     { provide: ORDERS, useClass: MongoOrdersRepository },
   ],
-  controllers: [OrdersController, BuyerOrdersController],
+  controllers: [
+    OrdersController,
+    BuyerOrdersController,
+    AccountOrdersController,
+  ],
   exports: [OrdersService],
 })
 export class OrdersModule {}

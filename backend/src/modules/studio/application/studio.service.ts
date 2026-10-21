@@ -35,6 +35,25 @@ export class StudioService {
   policy() {
     return this.repository.policy();
   }
+  async purchaseHistory(scopeId: string, actorId: string, query: PageQuery) {
+    const result = await this.repository.purchaseHistory(
+      scopeId,
+      actorId,
+      query,
+    );
+    return {
+      ...result,
+      items: result.items.map(
+        ({ id, credits, amountCents, status, createdAt }) => ({
+          id,
+          credits,
+          amountCents,
+          status,
+          createdAt,
+        }),
+      ),
+    };
+  }
   async configure(
     version: number,
     input: StudioPolicy["costs"],

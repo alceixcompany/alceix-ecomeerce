@@ -137,6 +137,16 @@ export class CommerceController {
       req.actor!.id,
     );
   }
+  @Get("stores/:slug/orders/:id/payment") async merchantReadPayment(
+    @Param("slug") slug: string,
+    @Param("id") id: string,
+    @Req() req: AuthRequest,
+  ) {
+    return this.commerce.merchantPaymentView(
+      await this.merchant(slug, req),
+      parse(idSchema, id),
+    );
+  }
   @Post("stores/:slug/orders/:id/shipment") async shipment(
     @Param("slug") slug: string,
     @Param("id") id: string,

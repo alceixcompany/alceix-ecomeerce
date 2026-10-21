@@ -155,6 +155,36 @@ export class OrdersService {
       items: result.items.map(buyerId ? buyerOrderView : orderView),
     };
   }
+  async buyerList(buyerId: string, query: OrderQuery) {
+    const result = await this.repository.list(undefined, query, buyerId);
+    const stores = new Map<
+      string,
+      Awaited<ReturnType<StoresService["byId"]>>
+    >();
+    for (const order of result.items) {
+      if (!stores.has(order.storeId))
+        stores.set(order.storeId, await this.stores.byId(order.storeId));
+    }
+    return {
+      ...result,
+      items: result.items.map((order) => ({
+        ...buyerOrderView(order),
+        store: {
+          slug: stores.get(order.storeId)!.slug,
+          name: stores.get(order.storeId)!.name,
+        },
+      })),
+    };
+  }
+  async buyerLookup(buyerId: string, id: string) {
+    const order = await this.repository.findBuyer(buyerId, id);
+    if (!order) throw notFound();
+    const store = await this.stores.byId(order.storeId);
+    return {
+      ...buyerOrderView(order),
+      store: { slug: store.slug, name: store.name },
+    };
+  }
   async get(storeId: string, id: string, buyerId?: string) {
     const order = await this.repository.find(storeId, id);
     if (!order || (buyerId && order.buyerId !== buyerId)) throw notFound();

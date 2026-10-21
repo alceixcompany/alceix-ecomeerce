@@ -120,7 +120,9 @@ export class UsersService {
     const user = await this.findById(id);
     if (!user) throw notFound();
     return {
-      ...(user.marketing ?? { email: false, sms: false, version: 0 }),
+      email: user.marketing?.email ?? false,
+      sms: user.marketing?.sms ?? false,
+      version: user.marketing?.version ?? 0,
       emailVerified: !!user.emailVerifiedAt,
       phoneVerified: !!user.phoneVerifiedAt,
     };

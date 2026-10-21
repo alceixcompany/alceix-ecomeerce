@@ -33,6 +33,23 @@ function canonical(value: unknown): string {
 }
 @Injectable()
 export class JobsService {
+  async commerceList(query: PageQuery) {
+    const result = await this.repository.commerceList(query);
+    return {
+      ...result,
+      items: result.items.map(
+        ({ id, scopeId, operation, status, attempts, createdAt, version }) => ({
+          id,
+          scopeId,
+          operation,
+          status,
+          attempts,
+          createdAt,
+          version,
+        }),
+      ),
+    };
+  }
   constructor(
     @Inject(JOBS) private readonly repository: JobsRepository,
     private readonly integrations: IntegrationsService,

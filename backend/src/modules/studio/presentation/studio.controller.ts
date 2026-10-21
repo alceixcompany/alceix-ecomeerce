@@ -132,6 +132,29 @@ export class StudioController {
       v.credits,
     );
   }
+  @Get("stores/:slug/studio/credit-purchases") async purchases(
+    @Param("slug") slug: string,
+    @Req() req: AuthRequest,
+    @Query() raw: unknown,
+  ) {
+    const store = await this.stores.owned(slug, req.actor!.id, "catalog-read");
+    return this.studio.purchaseHistory(
+      store.id,
+      req.actor!.id,
+      parse(pageQuery, raw),
+    );
+  }
+  @Get("partners/:partnerId/studio/credit-purchases") async partnerPurchases(
+    @Param("partnerId") partnerId: string,
+    @Req() req: AuthRequest,
+    @Query() raw: unknown,
+  ) {
+    return this.studio.purchaseHistory(
+      await this.supplier(partnerId, req),
+      req.actor!.id,
+      parse(pageQuery, raw),
+    );
+  }
   @Post("stores/:slug/studio/credit-purchases/:id/refund") async refund(
     @Param("slug") slug: string,
     @Param("id") id: string,
@@ -142,6 +165,9 @@ export class StudioController {
       parse(idSchema, id),
       req.actor!.id,
     );
+  }
+  @Get("platform/studio-policy") @UseGuards(PlatformGuard) readPolicy() {
+    return this.studio.policy();
   }
   @Put("platform/studio-policy") @UseGuards(PlatformGuard) policy(
     @Req() req: AuthRequest,

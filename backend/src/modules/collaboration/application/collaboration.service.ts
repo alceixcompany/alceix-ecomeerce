@@ -105,7 +105,27 @@ export class CollaborationService {
     scope: { storeId?: string; partnerId?: string },
     query: PageQuery,
   ) {
-    return this.repository.links(scope, query);
+    const result = await this.repository.links(scope, query);
+    return {
+      ...result,
+      items: await Promise.all(
+        result.items.map(async (link) => {
+          const [store, partner] = await Promise.all([
+            this.stores.byId(link.storeId),
+            this.partners.get(link.partnerId),
+          ]);
+          return {
+            ...link,
+            store: { name: store.name, slug: store.slug },
+            partner: {
+              name: partner.name,
+              slug: partner.slug,
+              kind: partner.kind,
+            },
+          };
+        }),
+      ),
+    };
   }
   async transition(
     id: string,

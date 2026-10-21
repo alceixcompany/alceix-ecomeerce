@@ -2,6 +2,12 @@ import type { IntegrationJob, ProviderEvent } from "../domain/job";
 import type { PageQuery } from "../../../shared/page";
 export const JOBS = Symbol("JOBS");
 export interface JobsRepository {
+  commerceList(query: PageQuery): Promise<{
+    items: IntegrationJob[];
+    total: number;
+    page: number;
+    pages: number;
+  }>;
   reconciliationCandidate(now: Date): Promise<IntegrationJob | null>;
   find(id: string): Promise<IntegrationJob | null>;
   create(job: IntegrationJob): Promise<void>;

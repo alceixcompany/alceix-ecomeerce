@@ -167,6 +167,18 @@ export class OrdersController {
 }
 @ApiTags("buyer-orders")
 @UseGuards(SessionGuard)
+@Controller("account/orders")
+export class AccountOrdersController {
+  constructor(private readonly orders: OrdersService) {}
+  @Get() list(@Req() req: AuthRequest, @Query() raw: unknown) {
+    return this.orders.buyerList(req.actor!.id, parse(query, raw));
+  }
+  @Get(":id") get(@Req() req: AuthRequest, @Param("id") id: string) {
+    return this.orders.buyerLookup(req.actor!.id, parse(idSchema, id));
+  }
+}
+@ApiTags("buyer-orders")
+@UseGuards(SessionGuard)
 @Controller("public/stores/:slug/orders")
 export class BuyerOrdersController {
   constructor(

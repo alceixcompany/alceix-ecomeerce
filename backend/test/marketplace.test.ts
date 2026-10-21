@@ -681,3 +681,45 @@ test("completed collaboration reviews are moderated and share one public rating 
     text: "Actual partner response",
   }).expect(201);
 });
+
+test("public partner ID lookup supports storefront catalog without exposing ownership or private stock metadata", async () => {
+  const previous = await app.get(PartnersService).get(supplierId);
+  const p = (
+    await call("staff", "put", `/platform/partners/${supplierId}/status`, {
+      version: previous.version,
+      status: "active",
+    }).expect(200)
+  ).body;
+  const read = await api()
+    .get(`/api/v1/public/partners/id/${p.id}`)
+    .expect(200);
+  assert.equal(read.body.id, p.id);
+  assert.ok(!("ownerId" in read.body));
+  assert.ok(!("applicationId" in read.body));
+  assert.ok(!("version" in read.body));
+  await api().get(`/api/v1/public/partners/id/${p.id}/products`).expect(200);
+  await call("staff", "put", `/platform/partners/${p.id}/status`, {
+    version: p.version,
+    status: "suspended",
+  }).expect(200);
+  await api().get(`/api/v1/public/partners/id/${p.id}`).expect(404);
+  await api().get(`/api/v1/public/partners/id/${p.id}/products`).expect(404);
+});
+
+test("account review inbox includes only authored reviews and literal search cannot widen access", async () => {
+  const own = await call("merchant", "get", "/account/reviews").expect(200);
+  assert.ok(own.body.items.length > 0);
+  for (const review of own.body.items)
+    assert.equal(review.authorId, accounts.merchant.id);
+  const other = await call("outsider", "get", "/account/reviews").expect(200);
+  assert.equal(other.body.total, 0);
+  const literal = await call("merchant", "get", "/account/reviews?q=.*").expect(
+    200,
+  );
+  assert.equal(literal.body.total, 0);
+  const connection = await call("merchant", "get", `/links/${linkId}`).expect(
+    200,
+  );
+  assert.equal(connection.body.side, "store");
+  await call("outsider", "get", `/links/${linkId}`).expect(404);
+});

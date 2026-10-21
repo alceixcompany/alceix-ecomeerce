@@ -7,6 +7,16 @@ import type {
 import type { PageQuery } from "../../../shared/page";
 export const STUDIO = Symbol("STUDIO");
 export interface StudioRepository {
+  purchaseHistory(
+    scopeId: string,
+    actorId: string,
+    query: PageQuery,
+  ): Promise<{
+    items: CreditPurchase[];
+    total: number;
+    pages: number;
+    page: number;
+  }>;
   policy(): Promise<StudioPolicy | null>;
   savePolicy(
     policy: StudioPolicy,

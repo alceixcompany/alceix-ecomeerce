@@ -19,6 +19,7 @@ export interface OrdersRepository {
   ): Promise<{ total: number; pending: number; cancelled: number }>;
   create(order: Order): Promise<void>;
   find(storeId: string, id: string): Promise<Order | null>;
+  findBuyer(buyerId: string, id: string): Promise<Order | null>;
   byRequest(
     storeId: string,
     actorId: string,

@@ -1049,3 +1049,38 @@ test("store settings and drafts cannot claim recovery or invitation page address
   assert.equal(unchanged.body.slug, slug);
   assert.equal(unchanged.body.version, store.body.version);
 });
+
+test("saving a phone creates complete denied-by-default communication preferences for a previously sparse profile", async () => {
+  const registered = await api()
+    .post("/api/v1/auth/register")
+    .set("Origin", origin)
+    .send({
+      name: "Sparse Preference",
+      email: `preferences-${randomUUID()}@example.com`,
+      password: "OperationsTest2026!",
+    })
+    .expect(201);
+  const session = cookie(registered);
+  await auth(
+    "put",
+    "/auth/profile",
+    {
+      name: "Sparse Preference",
+      phone: "+905551234567",
+      city: "",
+      bio: "",
+      version: 0,
+    },
+    session,
+  ).expect(200);
+  const preferences = await auth(
+    "get",
+    "/account/communication-preferences",
+    undefined,
+    session,
+  ).expect(200);
+  assert.equal(preferences.body.email, false);
+  assert.equal(preferences.body.sms, false);
+  assert.equal(typeof preferences.body.version, "number");
+  assert.equal(preferences.body.phoneVerified, false);
+});

@@ -69,23 +69,22 @@ export class MongoStudioRepository implements StudioRepository, OnModuleInit {
     );
     lot.index({ scopeId: 1, available: 1, id: 1 });
     this.lots = db.model<CreditLot>("StudioCreditLot", lot);
-    this.purchases = db.model<CreditPurchase>(
-      "StudioCreditPurchase",
-      new Schema<CreditPurchase>(
-        {
-          id: { type: String, unique: true },
-          scopeId: String,
-          actorId: String,
-          credits: Number,
-          amountCents: Number,
-          status: String,
-          providerReference: String,
-          refundId: String,
-          createdAt: Date,
-        },
-        { versionKey: false },
-      ),
+    const purchase = new Schema<CreditPurchase>(
+      {
+        id: { type: String, unique: true },
+        scopeId: String,
+        actorId: String,
+        credits: Number,
+        amountCents: Number,
+        status: String,
+        providerReference: String,
+        refundId: String,
+        createdAt: Date,
+      },
+      { versionKey: false },
     );
+    purchase.index({ scopeId: 1, actorId: 1, createdAt: -1, id: 1 });
+    this.purchases = db.model<CreditPurchase>("StudioCreditPurchase", purchase);
   }
   async onModuleInit() {
     await Promise.all([
@@ -94,6 +93,25 @@ export class MongoStudioRepository implements StudioRepository, OnModuleInit {
       this.lots.init(),
       this.purchases.init(),
     ]);
+  }
+  async purchaseHistory(scopeId: string, actorId: string, query: PageQuery) {
+    const filter = { scopeId, actorId };
+    const total = await this.purchases.countDocuments(filter),
+      pages = Math.max(1, Math.ceil(total / query.limit)),
+      page = Math.min(query.page, pages);
+    return {
+      total,
+      pages,
+      page,
+      items: await this.purchases
+        .find(filter)
+        .sort({ createdAt: -1, id: 1 })
+        .skip((page - 1) * query.limit)
+        .limit(query.limit)
+        .select("-_id")
+        .lean()
+        .exec(),
+    };
   }
   policy() {
     return this.policies

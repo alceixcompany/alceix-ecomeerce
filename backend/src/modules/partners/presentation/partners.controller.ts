@@ -30,6 +30,8 @@ import {
 } from "../../../shared/validation";
 import { pageQuery } from "../../../shared/page";
 import type { AuthRequest } from "../../../shared/http";
+import { notFound } from "../../../shared/errors";
+import { partnerView } from "../domain/partner";
 const kindSchema = z.enum(["supplier", "influencer"]),
   versionSchema = z.number().int().min(0),
   url = z.union([z.literal(""), z.url().startsWith("https://").max(300)]);
@@ -116,6 +118,19 @@ export class PartnersController {
   @Get("public/partners/:slug") public(@Param("slug") slug: string) {
     return this.partners.public(slug);
   }
+  @Get("public/partners/id/:id") async publicById(@Param("id") id: string) {
+    const partner = await this.partners.get(parse(idSchema, id));
+    if (partner.status !== "active" || partner.accountSuspended)
+      throw notFound();
+    return partnerView(partner);
+  }
+  @Get("public/partners/id/:id/products") async publicProductsById(
+    @Param("id") id: string,
+    @Query() raw: unknown,
+  ) {
+    await this.publicById(id);
+    return this.partners.products(id, parse(pageQuery, raw), true);
+  }
   @Get("public/partners/:slug/products") async productsPublic(
     @Param("slug") slug: string,
     @Query() raw: unknown,
@@ -163,6 +178,35 @@ export class PartnersController {
       "catalog-read",
     );
     return this.partners.products(id, parse(pageQuery, raw), false);
+  }
+  @Get("partners/:id/products/:productId")
+  @UseGuards(SessionGuard)
+  async readProduct(
+    @Param("id") id: string,
+    @Param("productId") productId: string,
+    @Req() req: AuthRequest,
+  ) {
+    await this.partners.access(
+      parse(idSchema, id),
+      req.actor!.id,
+      "catalog-read",
+    );
+    return this.partners.product(id, parse(idSchema, productId));
+  }
+  @Get("public/partners/id/:id/products/:productId") async readPublicProduct(
+    @Param("id") id: string,
+    @Param("productId") productId: string,
+  ) {
+    await this.publicById(id);
+    const product = await this.partners.product(id, parse(idSchema, productId));
+    if (!product.active) throw notFound();
+    const {
+      partnerId: _partner,
+      reservedStock: _reserved,
+      version: _version,
+      ...view
+    } = product;
+    return view;
   }
   @Post("partners/:id/products")
   @UseGuards(SessionGuard)

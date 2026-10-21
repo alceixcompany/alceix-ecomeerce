@@ -172,6 +172,11 @@ export class CommerceService {
         result && "checkoutUrl" in result ? result.checkoutUrl : null,
     };
   }
+  async merchantPaymentView(storeId: string, orderId: string) {
+    await this.orders.get(storeId, orderId);
+    const payment = await this.repository.orderPayment(orderId);
+    return payment ? this.paymentView(payment.id, storeId) : null;
+  }
   async shipment(storeId: string, orderId: string) {
     await this.orders.get(storeId, orderId);
     const shipment = await this.repository.orderShipment(orderId);

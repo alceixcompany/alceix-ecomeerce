@@ -104,6 +104,15 @@ export class ReviewsService {
       items: result.items.map(publicOnly ? publicReview : privateReview),
     };
   }
+  async authored(authorId: string, query: PageQuery) {
+    const result = await this.repository.list(
+      undefined,
+      query,
+      false,
+      authorId,
+    );
+    return { ...result, items: result.items.map(privateReview) };
+  }
   async edit(
     id: string,
     actorId: string,

@@ -7,6 +7,7 @@ import {
   Param,
   Body,
   UseGuards,
+  Inject,
 } from "@nestjs/common";
 import { z } from "zod";
 import { PlatformOperationsService } from "../application/platform-operations.service";
@@ -20,6 +21,7 @@ import {
 import { parse, idSchema, text, ApiInput } from "../../../shared/validation";
 import { pageQuery } from "../../../shared/page";
 import type { AuthRequest } from "../../../shared/http";
+import { CONFIG, type AppConfig } from "../../../config/config";
 const staff = z
   .object({
     version: z.number().int().min(0),
@@ -44,7 +46,15 @@ export class PlatformOperationsController {
   constructor(
     private readonly operations: PlatformOperationsService,
     private readonly users: UsersService,
+    @Inject(CONFIG) private readonly config: AppConfig,
   ) {}
+  @Get("smtp-status") @PlatformPermission("smtp") smtpStatus() {
+    return {
+      configured: !!this.config.smtp,
+      transactional: !!this.config.smtp,
+      marketingGatewayConfigured: !!this.config.gateway,
+    };
+  }
   @Get("staff") staffList(@Query() query: unknown) {
     return this.users.administrativeList(parse(pageQuery, query), true);
   }

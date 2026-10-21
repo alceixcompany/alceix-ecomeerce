@@ -89,6 +89,11 @@ export class PlatformController {
     const input = parse(pages, query);
     return this.contact.list(input.page, input.limit);
   }
+  @Get("contacts/:id") @PlatformPermission("messages") contactRead(
+    @Param("id") id: string,
+  ) {
+    return this.contact.read(parse(idSchema, id));
+  }
   @Get("support") @PlatformPermission("support") supportList(
     @Query() query: unknown,
   ) {

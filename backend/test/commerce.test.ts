@@ -761,3 +761,56 @@ test("buyer support is visible only to that buyer and shop staff; attachment pro
   ).expect(200);
   assert.equal(merchantRead.body.messages[0].author, "customer");
 });
+
+test("buyer account order inbox is paged, resolves store identity and never leaks merchant fields or another buyer", async () => {
+  const p = await product(3);
+  const created = await call(
+    "post",
+    `/public/stores/${slug}/orders`,
+    input(p.id),
+    buyer,
+  ).expect(201);
+  const inbox = await call(
+    "get",
+    "/account/orders?limit=1",
+    undefined,
+    buyer,
+  ).expect(200);
+  assert.ok(inbox.body.total >= 1);
+  assert.equal(inbox.body.items.length, 1);
+  for (const item of inbox.body.items) {
+    assert.equal(item.store.slug, slug);
+    assert.ok(!("internalNote" in item));
+    assert.ok(!("commissionBasisPoints" in item));
+    assert.ok(!("initialInput" in item));
+    assert.ok(!("buyerId" in item));
+  }
+  const detail = await call(
+    "get",
+    `/account/orders/${created.body.id}`,
+    undefined,
+    buyer,
+  ).expect(200);
+  assert.equal(detail.body.store.slug, slug);
+  await call(
+    "get",
+    `/account/orders/${created.body.id}`,
+    undefined,
+    other,
+  ).expect(404);
+  const empty = await call("get", "/account/orders", undefined, other).expect(
+    200,
+  );
+  assert.equal(
+    empty.body.items.some((o: { id: string }) => o.id === created.body.id),
+    false,
+  );
+  await api().get("/api/v1/account/orders").expect(401);
+  await call("get", path(`/orders/${created.body.id}/payment`)).expect(200);
+  await call(
+    "get",
+    path(`/orders/${created.body.id}/payment`),
+    undefined,
+    other,
+  ).expect(404);
+});

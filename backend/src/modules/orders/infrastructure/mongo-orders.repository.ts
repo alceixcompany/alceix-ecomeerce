@@ -68,6 +68,7 @@ export class MongoOrdersRepository implements OrdersRepository, OnModuleInit {
     schema.index({ storeId: 1, createdBy: 1, requestId: 1 }, { unique: true });
     schema.index({ storeId: 1, createdAt: -1, id: 1 });
     schema.index({ storeId: 1, buyerId: 1, createdAt: -1, id: 1 });
+    schema.index({ buyerId: 1, createdAt: -1, id: 1 });
     schema.index({ storeId: 1, buyerId: 1, reservation: 1, expiresAt: 1 });
     schema.index({ storeId: 1, payment: 1, paidAt: 1 });
     schema.index({ payment: 1, paidAt: 1 });
@@ -113,6 +114,14 @@ export class MongoOrdersRepository implements OrdersRepository, OnModuleInit {
   }
   async create(order: Order) {
     await this.model.create([order], { session: this.tx.session });
+  }
+  findBuyer(buyerId: string, id: string) {
+    return this.model
+      .findOne({ buyerId, id })
+      .session(this.tx.session ?? null)
+      .select("-_id")
+      .lean()
+      .exec();
   }
   find(storeId: string, id: string) {
     return this.model

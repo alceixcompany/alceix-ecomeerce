@@ -2381,3 +2381,65 @@ test("expired dispatch leases stop at their budget and the original buyer can ex
     { version: cancel.version },
   ).expect(201);
 });
+
+test("platform commerce job listing and policy reads are scoped and omit provider inputs, results and secrets", async () => {
+  await call("buyer", "get", "/platform/integration-jobs").expect(404);
+  const list = await call(
+    "owner",
+    "get",
+    "/platform/integration-jobs?limit=5",
+  ).expect(200);
+  assert.ok(list.body.items.length <= 5);
+  for (const item of list.body.items) {
+    assert.ok(
+      [
+        "payment.create",
+        "payment.refund",
+        "payout.create",
+        "shipping.create",
+        "invoice.create",
+        "invoice.credit",
+      ].includes(item.operation),
+    );
+    for (const key of ["input", "result", "ownerId", "leaseId", "lastError"])
+      assert.ok(!(key in item));
+  }
+  await call(
+    "buyer",
+    "get",
+    `/platform/stores/${storeId}/commerce-policy`,
+  ).expect(404);
+  const policy = await call(
+    "owner",
+    "get",
+    `/platform/stores/${storeId}/commerce-policy`,
+  ).expect(200);
+  assert.equal(policy.body.scopeId, storeId);
+  await call("owner", "get", "/platform/studio-policy").expect(200);
+  await call("buyer", "get", "/platform/studio-policy").expect(404);
+  const smtp = await call("owner", "get", "/platform/smtp-status").expect(200);
+  assert.deepEqual(
+    Object.keys(smtp.body).sort(),
+    ["configured", "marketingGatewayConfigured", "transactional"].sort(),
+  );
+});
+
+test("studio purchase history contains only the actor's scoped purchases and no provider references", async () => {
+  await call(
+    "outsider",
+    "get",
+    `/stores/${slug}/studio/credit-purchases`,
+  ).expect(404);
+  const history = await call(
+    "owner",
+    "get",
+    `/stores/${slug}/studio/credit-purchases?limit=2`,
+  ).expect(200);
+  assert.ok(history.body.items.length <= 2);
+  for (const item of history.body.items) {
+    assert.deepEqual(
+      Object.keys(item).sort(),
+      ["id", "credits", "amountCents", "status", "createdAt"].sort(),
+    );
+  }
+});

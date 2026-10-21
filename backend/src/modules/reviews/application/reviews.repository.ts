@@ -10,6 +10,7 @@ export interface ReviewsRepository {
     subjectId: string | undefined,
     query: PageQuery,
     publicOnly: boolean,
+    authorId?: string,
   ): Promise<{
     items: Review[];
     total: number;

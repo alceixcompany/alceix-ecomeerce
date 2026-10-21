@@ -34,6 +34,7 @@ export class MongoJobsRepository implements JobsRepository, OnModuleInit {
       { versionKey: false },
     );
     schema.index({ status: 1, availableAt: 1 });
+    schema.index({ operation: 1, createdAt: -1, id: 1 });
     schema.index({ status: 1, reconcileAfter: 1, createdAt: 1 });
     schema.index({ scopeId: 1, createdAt: -1, id: 1 });
     this.model = db.model<IntegrationJob>("IntegrationJob", schema);
@@ -229,6 +230,36 @@ export class MongoJobsRepository implements JobsRepository, OnModuleInit {
       .select("-_id")
       .lean()
       .exec();
+  }
+  async commerceList(query: PageQuery) {
+    const filter = {
+      operation: {
+        $in: [
+          "payment.create",
+          "payment.refund",
+          "payout.create",
+          "shipping.create",
+          "invoice.create",
+          "invoice.credit",
+        ] as const,
+      },
+    };
+    const total = await this.model.countDocuments(filter),
+      pages = Math.max(1, Math.ceil(total / query.limit)),
+      page = Math.min(query.page, pages);
+    return {
+      total,
+      pages,
+      page,
+      items: await this.model
+        .find(filter)
+        .sort({ createdAt: -1, id: 1 })
+        .skip((page - 1) * query.limit)
+        .limit(query.limit)
+        .select("-_id")
+        .lean()
+        .exec(),
+    };
   }
   async list(scopeId: string, query: PageQuery) {
     const filter = { scopeId };

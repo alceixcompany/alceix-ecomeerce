@@ -163,6 +163,9 @@ export class CollaborationController {
       parse(pageQuery, raw),
     );
   }
+  @Get("links/:id") readLink(@Param("id") id: string, @Req() req: AuthRequest) {
+    return this.collaboration.scope(parse(idSchema, id), req.actor!.id);
+  }
   @Post("links/:id/messages") @ApiInput(message) message(
     @Param("id") id: string,
     @Req() req: AuthRequest,

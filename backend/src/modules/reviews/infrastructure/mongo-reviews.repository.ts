@@ -3,7 +3,7 @@ import { Schema, type Connection, type Model } from "mongoose";
 import { DATABASE, MongoTransactions } from "../../../infrastructure/database";
 import type { ReviewsRepository } from "../application/reviews.repository";
 import type { Review } from "../domain/review";
-import type { PageQuery } from "../../../shared/page";
+import { literalSearch, type PageQuery } from "../../../shared/page";
 @Injectable()
 export class MongoReviewsRepository implements ReviewsRepository, OnModuleInit {
   private readonly model: Model<Review>;
@@ -33,6 +33,7 @@ export class MongoReviewsRepository implements ReviewsRepository, OnModuleInit {
     );
     schema.index({ sourceId: 1, authorId: 1 }, { unique: true });
     schema.index({ subjectId: 1, status: 1, createdAt: -1, id: 1 });
+    schema.index({ authorId: 1, createdAt: -1, id: 1 });
     this.model = db.model<Review>("Review", schema);
   }
   async onModuleInit() {
@@ -73,9 +74,14 @@ export class MongoReviewsRepository implements ReviewsRepository, OnModuleInit {
     subjectId: string | undefined,
     query: PageQuery,
     publicOnly: boolean,
+    authorId?: string,
   ) {
     const filter = {
       ...(subjectId ? { subjectId } : {}),
+      ...(authorId ? { authorId } : {}),
+      ...(query.q
+        ? { text: { $regex: literalSearch(query.q), $options: "i" } }
+        : {}),
       ...(publicOnly ? { status: "approved" as const } : {}),
     };
     const total = await this.model.countDocuments(filter),

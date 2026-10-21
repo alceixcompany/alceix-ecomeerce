@@ -25,6 +25,11 @@ export class ContactService {
   list(page: number, limit: number) {
     return this.repository.list(page, limit);
   }
+  async read(id: string) {
+    const contact = await this.repository.find(id);
+    if (!contact) throw notFound();
+    return contact;
+  }
   async submit(input: ContactInput) {
     const submission = {
       ...input,

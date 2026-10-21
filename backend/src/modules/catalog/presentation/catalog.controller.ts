@@ -198,6 +198,13 @@ export function publicProduct(product: import("../domain/product").Product) {
     currency: product.currency,
     images: product.images,
     stock: product.stock,
+    variants: product.variants,
+    options: product.options?.map(({ id, name, priceCents, stock }) => ({
+      id,
+      name,
+      priceCents,
+      stock,
+    })),
   };
 }
 @ApiTags("storefront")
