@@ -1,2 +1,4 @@
-import {PortfolioPreview} from '@/modules/influencer-admin';
-export default function Page(){return <PortfolioPreview/>;}
+import { WorkspaceScreen } from "@/modules/partner-workspace";
+export default function Page() {
+  return <WorkspaceScreen section="profile" />;
+}

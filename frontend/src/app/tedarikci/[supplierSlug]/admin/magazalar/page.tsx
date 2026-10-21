@@ -1,3 +1,4 @@
-import {SupplierManagement} from "@/modules/supplier-admin/screens/supplier-management";
-export const metadata={title:"Bağlı Alceix Mağazaları | Alceix"};
-export default function Page(){return <SupplierManagement key="stores" section="stores"/>;}
+import { WorkspaceScreen } from "@/modules/partner-workspace";
+export default function Page() {
+  return <WorkspaceScreen section="collaboration" />;
+}

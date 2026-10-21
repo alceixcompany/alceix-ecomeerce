@@ -1,5 +1,8 @@
 export const routes = {
   home: "/",
+  account: "/hesabim",
+  supplierDirectory: "/tedarikci",
+  creatorDirectory: "/influencer",
   about: "/hakkimizda",
   features: "/alceix-avantajlari",
   platform: "/platform-ozellikleri",

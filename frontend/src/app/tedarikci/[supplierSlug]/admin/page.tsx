@@ -1,2 +1,4 @@
-import {SupplierDashboard} from "@/modules/supplier-admin/screens/supplier-dashboard";
-export default function Page(){return <SupplierDashboard/>;}
+import { WorkspaceScreen } from "@/modules/partner-workspace";
+export default function Page() {
+  return <WorkspaceScreen section="overview" />;
+}

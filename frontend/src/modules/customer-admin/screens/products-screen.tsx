@@ -1,27 +1,28 @@
 "use client";
-import { ProgressiveImage as Image } from "@/components/catalog/progressive-image";
 import { Pagination } from "@/components/catalog/pagination";
-import { ProductsSkeleton } from "../components/products-skeleton";
+import { ProgressiveImage as Image } from "@/components/catalog/progressive-image";
 import { useDebouncedValue } from "@/components/hooks/use-debounced-value";
-import { adminCatalogQuery } from "../utils/catalog-query";
-import { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
 import { storeRoutes } from "@/config/store-routes";
+import { errorMessage } from "@/lib/http";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { AdminShell } from "../components/admin-shell";
 import { ProductEditor } from "../components/product-editor";
-import type { AdminStore } from "../types/store";
+import { ProductsSkeleton } from "../components/products-skeleton";
+import "../products.css";
 import {
+  adjustStock,
+  duplicateProduct,
   listProducts,
   saveProduct,
-  duplicateProduct,
-  adjustStock,
   type ProductList,
 } from "../services/admin-api";
-import { errorMessage } from "@/lib/http";
-import type { AdminProduct } from "../types/product";
-import { productCsv, productMoney } from "../utils/product";
 import "../store-settings.css";
-import "../products.css";
+import type { AdminProduct } from "../types/product";
+import type { AdminStore } from "../types/store";
+import { adminCatalogQuery } from "../utils/catalog-query";
+import { productCsv, productMoney } from "../utils/product";
 function Icon({ name }: { name: string }) {
   return (
     <span className="material-symbols-outlined" aria-hidden="true">
@@ -491,7 +492,14 @@ export function ProductsScreen({ store }: { store: AdminStore }) {
                           ? "Stok tükendi"
                           : `${product.stock} adet`}
                       </span>
-                      {product.stock <= 2 ? (
+                      {product.options?.length ? (
+                        <Link
+                          className="cx-link"
+                          href={`/${store.slug}/admin/varyantlar?${new URLSearchParams({ q: product.sku })}`}
+                        >
+                          Varyant stoğu
+                        </Link>
+                      ) : product.stock <= 2 ? (
                         <button
                           disabled={isMutating}
                           onClick={() => addStock(product)}

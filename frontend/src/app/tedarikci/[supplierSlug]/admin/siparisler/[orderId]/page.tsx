@@ -1,3 +1,12 @@
-import {SupplierOrderDetail} from "@/modules/supplier-admin/screens/supplier-order-detail";
-export const metadata={title:"B2B Sipariş Detayı | Alceix"};
-export default async function Page({params}:{params:Promise<{orderId:string}>}){const {orderId}=await params;return <SupplierOrderDetail key={orderId} orderId={orderId}/>;}
+import { WorkspaceScreen } from "@/modules/partner-workspace";
+import { notFound } from "next/navigation";
+import { z } from "zod";
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ orderId: string }>;
+}) {
+  const { orderId } = await params;
+  if (!z.uuid().safeParse(orderId).success) notFound();
+  return <WorkspaceScreen section="orders" orderId={orderId} />;
+}

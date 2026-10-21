@@ -1,2 +1,4 @@
-import {CreatorDashboard} from '@/modules/influencer-admin';
-export default function Page(){return <CreatorDashboard/>;}
+import { WorkspaceScreen } from "@/modules/partner-workspace";
+export default function Page() {
+  return <WorkspaceScreen section="overview" />;
+}

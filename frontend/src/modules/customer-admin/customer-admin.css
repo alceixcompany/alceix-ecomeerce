@@ -1,1 +1,3 @@
 @import "../../styles/admin-theme.css";
+
+.customer-admin .ad-sidebar{overflow-y:auto}

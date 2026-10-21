@@ -1,2 +1,4 @@
-import {ShipmentsScreen} from '@/modules/influencer-admin';
-export default function Page(){return <ShipmentsScreen/>;}
+import { WorkspaceScreen } from "@/modules/partner-workspace";
+export default function Page() {
+  return <WorkspaceScreen section="shipments" />;
+}

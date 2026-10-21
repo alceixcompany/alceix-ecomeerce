@@ -1,3 +1,4 @@
-import {WorksScreen} from '@/modules/platform-admin';
-export const metadata={title:'İş Birlikleri | Alceix Ana Yönetim'};
-export default function Page(){return <WorksScreen/>;}
+import { ApiPlatformScreen } from "@/modules/platform-admin/api";
+export default function Page() {
+  return <ApiPlatformScreen section="works" />;
+}

@@ -1,3 +1,4 @@
-import {PlatformReferrals} from '@/modules/platform-admin';
-export const metadata={title:'Kampanya & Referans | Alceix Ana Yönetim'};
-export default function Page(){return <PlatformReferrals/>;}
+import { ApiPlatformScreen } from "@/modules/platform-admin/api";
+export default function Page() {
+  return <ApiPlatformScreen section="referrals" />;
+}

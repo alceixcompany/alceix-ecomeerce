@@ -1,11 +1,19 @@
+import { api, ApiError } from "@/lib/http";
+import { currentAccount } from "@/modules/marketing-auth";
 import { z } from "zod";
-import { api } from "@/lib/http";
-export function submitApplication(
+export async function submitApplication(
   type: "supplier" | "influencer",
   values: Record<string, string>,
 ) {
+  let signedIn = false;
+  try {
+    await currentAccount();
+    signedIn = true;
+  } catch (error) {
+    if (!(error instanceof ApiError && error.status === 401)) throw error;
+  }
   return api(
-    `/applications/${type}`,
+    `/applications/${signedIn ? "account/" : ""}${type}`,
     z.object({
       id: z.uuid(),
       status: z.literal("pending"),

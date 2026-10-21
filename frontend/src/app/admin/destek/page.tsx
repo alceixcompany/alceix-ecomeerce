@@ -1,3 +1,4 @@
-import {PlatformSupport} from '@/modules/platform-admin';
-export const metadata={title:'Destek & Şikayetler | Alceix Ana Yönetim'};
-export default function Page(){return <PlatformSupport/>;}
+import { ApiPlatformScreen } from "@/modules/platform-admin/api";
+export default function Page() {
+  return <ApiPlatformScreen section="support" />;
+}

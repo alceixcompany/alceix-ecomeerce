@@ -1,2 +1,9 @@
-import {OfferDetail} from '@/modules/influencer-admin';
-export default async function Page({params}:{params:Promise<{offerId:string}>}){const {offerId}=await params;return <OfferDetail offerId={offerId}/>;}
+import { redirect } from "next/navigation";
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ creatorSlug: string }>;
+}) {
+  const { creatorSlug } = await params;
+  redirect(`/influencer/${encodeURIComponent(creatorSlug)}/admin/mesajlar`);
+}

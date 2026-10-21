@@ -1,2 +1,4 @@
-import {CreatorMessages} from '@/modules/influencer-admin';
-export default function Page(){return <CreatorMessages/>;}
+import { WorkspaceScreen } from "@/modules/partner-workspace";
+export default function Page() {
+  return <WorkspaceScreen section="collaboration" />;
+}

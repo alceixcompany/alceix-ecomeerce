@@ -1,3 +1,4 @@
-import {SupplierReviews} from "@/modules/supplier-admin/screens/supplier-reviews";
-export const metadata={title:"Tedarikçi Yorumlar & Değerlendirmeler | Alceix"};
-export default function Page(){return <SupplierReviews/>;}
+import { WorkspaceScreen } from "@/modules/partner-workspace";
+export default function Page() {
+  return <WorkspaceScreen section="reviews" />;
+}

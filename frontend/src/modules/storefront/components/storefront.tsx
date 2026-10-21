@@ -1,26 +1,27 @@
 "use client";
+import { cartKey, parseCartKey } from "../utils/cart-key";
 
-import Image from "next/image";
-import { ProgressiveImage } from "@/components/catalog/progressive-image";
 import { Pagination } from "@/components/catalog/pagination";
-import { CatalogSkeleton } from "./catalog-skeleton";
-import { useCatalog } from "../hooks/use-catalog";
+import { ProgressiveImage } from "@/components/catalog/progressive-image";
+import { routes } from "@/config/routes";
+import { ApiError, errorMessage } from "@/lib/http";
+import { accentForeground, youtubeVideoId } from "@/modules/customer-admin";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { StoreAbout } from "./store-about";
-import { ProductDetail } from "./product-detail";
+import type { Store, StoreProduct } from "../data/stores";
+import { useCatalog } from "../hooks/use-catalog";
 import {
   getCart,
-  saveCart,
   getFollow,
+  saveCart,
   setFollow,
   type Cart,
 } from "../services/storefront-api";
-import { errorMessage, ApiError } from "@/lib/http";
-import { routes } from "@/config/routes";
-import type { Store, StoreProduct } from "../data/stores";
 import "../storefront.css";
-import { youtubeVideoId, accentForeground } from "@/modules/customer-admin";
+import { CatalogSkeleton } from "./catalog-skeleton";
+import { ProductDetail } from "./product-detail";
+import { StoreAbout } from "./store-about";
 
 const money = new Intl.NumberFormat("tr-TR", {
   style: "currency",
@@ -36,9 +37,12 @@ function Icon({ name }: { name: string }) {
 }
 
 export function Storefront({ store }: { store: Store }) {
-  const design=store.design;
-  const sectionOrder=(kind:string)=>design?.sections.findIndex(section=>section.kind===kind);
-  const productSection=design?.sections.find(section=>section.kind==="products");
+  const design = store.design;
+  const sectionOrder = (kind: string) =>
+    design?.sections.findIndex((section) => section.kind === kind);
+  const productSection = design?.sections.find(
+    (section) => section.kind === "products",
+  );
   const catalogue = useCatalog(store);
   const query = catalogue.params.get("q") || "",
     setQuery = (value: string) => catalogue.change("q", value);
@@ -71,8 +75,8 @@ export function Storefront({ store }: { store: Store }) {
   ];
   const cartProducts = quote
     ? quote.items.map((item) => ({
-        id: item.productId,
-        name: item.name,
+        id: cartKey(item.productId, item.variantId || item.variant),
+        name: item.name + (item.variant ? ` · ${item.variant}` : ""),
         category: "",
         image: item.image || "/file.svg",
         images: [],
@@ -89,7 +93,10 @@ export function Storefront({ store }: { store: Store }) {
     setQuote(result);
     setCart(
       Object.fromEntries(
-        result.items.map((item) => [item.productId, item.quantity]),
+        result.items.map((item) => [
+          cartKey(item.productId, item.variantId || item.variant),
+          item.quantity,
+        ]),
       ),
     );
   }
@@ -126,7 +133,7 @@ export function Storefront({ store }: { store: Store }) {
         store.slug,
         Object.entries(next)
           .filter(([, quantity]) => quantity > 0)
-          .map(([productId, quantity]) => ({ productId, quantity })),
+          .map(([key, quantity]) => ({ ...parseCartKey(key), quantity })),
         quote.version,
       );
       acceptCart(result);
@@ -166,9 +173,14 @@ export function Storefront({ store }: { store: Store }) {
     if (modal && !dialog.current?.open) dialog.current?.showModal();
     if (!modal && dialog.current?.open) dialog.current.close();
   }, [modal]);
-  function add(product: StoreProduct, quantity = 1) {
+  function add(product: StoreProduct, quantity = 1, variant = "") {
+    if (product.variants?.length && !variant) {
+      setModal(product);
+      return;
+    }
+    const key = cartKey(product.id, variant);
     void updateCart(
-      { ...cart, [product.id]: (cart[product.id] || 0) + quantity },
+      { ...cart, [key]: (cart[key] || 0) + quantity },
       `${quantity} adet ${product.name} sepetinize eklendi.`,
     );
   }
@@ -182,10 +194,49 @@ export function Storefront({ store }: { store: Store }) {
     );
   }
   return (
-    <div className="storefront" style={design?{background:design.background==="beige"?"#faf6ef":"#fff",fontFamily:design.font==="serif"?"Georgia,serif":design.font==="inter"?"Arial,Helvetica,sans-serif":undefined}:undefined}>
-      {(!design||design.announcement.enabled)&&<div className="sf-announcement" style={design?{background:design.announcement.tone==="ink"?"#202b3c":design.announcement.tone==="cream"?"#f5eee2":"#eef4ff",color:design.announcement.tone==="ink"?"#fff":undefined}:undefined}>
-        <Icon name="auto_awesome" /> {design?design.announcement.text:<>Az eşya, çok ilham. {store.name} seçkisini keşfedin.</>}<span>Alceix üzerinde bir mağaza</span>
-      </div>}
+    <div
+      className="storefront"
+      style={
+        design
+          ? {
+              background: design.background === "beige" ? "#faf6ef" : "#fff",
+              fontFamily:
+                design.font === "serif"
+                  ? "Georgia,serif"
+                  : design.font === "inter"
+                    ? "Arial,Helvetica,sans-serif"
+                    : undefined,
+            }
+          : undefined
+      }
+    >
+      {(!design || design.announcement.enabled) && (
+        <div
+          className="sf-announcement"
+          style={
+            design
+              ? {
+                  background:
+                    design.announcement.tone === "ink"
+                      ? "#202b3c"
+                      : design.announcement.tone === "cream"
+                        ? "#f5eee2"
+                        : "#eef4ff",
+                  color:
+                    design.announcement.tone === "ink" ? "#fff" : undefined,
+                }
+              : undefined
+          }
+        >
+          <Icon name="auto_awesome" />{" "}
+          {design ? (
+            design.announcement.text
+          ) : (
+            <>Az eşya, çok ilham. {store.name} seçkisini keşfedin.</>
+          )}
+          <span>Alceix üzerinde bir mağaza</span>
+        </div>
+      )}
       <header className="sf-header">
         <div className="sf-container sf-header-inner">
           <a href="#store-top" className="sf-brand">
@@ -234,50 +285,95 @@ export function Storefront({ store }: { store: Store }) {
           </button>
         </div>
       </header>
-      <main id="store-top" style={design?{display:"flex",flexDirection:"column"}:undefined}>
-        {(!design||design.sections.some(section=>section.kind==="hero"&&section.visible))&&<section style={design?{order:sectionOrder("hero")}:undefined} className="sf-container sf-hero" aria-label="Mağaza banner’ı">
-          <div className="sf-hero-content">
-            <span className="sf-eyebrow">
-              {store.name.toLocaleUpperCase("tr-TR")} / GÜNLÜK YAŞAM
-            </span>
-            <h1>{design?design.hero.title:<>
-              Biraz sade.
-              <br />
-              Biraz özel.
-              <br />
-              <em>Tam size göre.</em></>}
-            </h1>
-            <p>{design?design.hero.description:<>{store.tagline} Sevdiğiniz parçaları bir arada keşfedin.</>}</p>
-            <a href="#products" className="sf-button" style={design?{background:design.accent,color:accentForeground(design.accent)}:undefined}>
-              {design?.hero.buttonLabel||"Koleksiyonu keşfet"} <Icon name="arrow_forward" />
-            </a>
-            <span className="sf-hero-note">
-              İyi hissettiren detaylar, tek bir seçkide.
-            </span>
-          </div>
-          <div className="sf-hero-image">
-            <Image
-              src={design?.hero.image || store.bannerImage || "/dropshipping/cardigan.jpg"}
-              alt={`${store.name} koleksiyonu`}
-              fill
-              priority
-              sizes="(min-width: 768px) 50vw, 100vw"
-            />
-            <div className="sf-hero-sticker">
-              <span>THE EVERYDAY EDIT</span>
-              <strong>
-                Sadeliğin
-                <br />
-                iyi hali.
-              </strong>
-              <Icon name="north_east" />
+      <main
+        id="store-top"
+        style={
+          design ? { display: "flex", flexDirection: "column" } : undefined
+        }
+      >
+        {(!design ||
+          design.sections.some(
+            (section) => section.kind === "hero" && section.visible,
+          )) && (
+          <section
+            style={design ? { order: sectionOrder("hero") } : undefined}
+            className="sf-container sf-hero"
+            aria-label="Mağaza banner’ı"
+          >
+            <div className="sf-hero-content">
+              <span className="sf-eyebrow">
+                {store.name.toLocaleUpperCase("tr-TR")} / GÜNLÜK YAŞAM
+              </span>
+              <h1>
+                {design ? (
+                  design.hero.title
+                ) : (
+                  <>
+                    Biraz sade.
+                    <br />
+                    Biraz özel.
+                    <br />
+                    <em>Tam size göre.</em>
+                  </>
+                )}
+              </h1>
+              <p>
+                {design ? (
+                  design.hero.description
+                ) : (
+                  <>{store.tagline} Sevdiğiniz parçaları bir arada keşfedin.</>
+                )}
+              </p>
+              <a
+                href="#products"
+                className="sf-button"
+                style={
+                  design
+                    ? {
+                        background: design.accent,
+                        color: accentForeground(design.accent),
+                      }
+                    : undefined
+                }
+              >
+                {design?.hero.buttonLabel || "Koleksiyonu keşfet"}{" "}
+                <Icon name="arrow_forward" />
+              </a>
+              <span className="sf-hero-note">
+                İyi hissettiren detaylar, tek bir seçkide.
+              </span>
             </div>
-            <span className="sf-image-caption">
-              01 / GARDIROBUN YENİ FAVORİSİ
-            </span>
-          </div>
-        </section>}
-        <section style={design?{order:(sectionOrder("hero")??-1)+0.5}:undefined}
+            <div className="sf-hero-image">
+              <Image
+                src={
+                  design?.hero.image ||
+                  store.bannerImage ||
+                  "/dropshipping/cardigan.jpg"
+                }
+                alt={`${store.name} koleksiyonu`}
+                fill
+                priority
+                sizes="(min-width: 768px) 50vw, 100vw"
+              />
+              <div className="sf-hero-sticker">
+                <span>THE EVERYDAY EDIT</span>
+                <strong>
+                  Sadeliğin
+                  <br />
+                  iyi hali.
+                </strong>
+                <Icon name="north_east" />
+              </div>
+              <span className="sf-image-caption">
+                01 / GARDIROBUN YENİ FAVORİSİ
+              </span>
+            </div>
+          </section>
+        )}
+        <section
+          style={
+            design ? { order: (sectionOrder("hero") ?? -1) + 0.5 } : undefined
+          }
           className="sf-container sf-profile"
           aria-label="Mağaza bilgileri"
         >
@@ -326,13 +422,19 @@ export function Storefront({ store }: { store: Store }) {
             {followed ? "Takip ediliyor" : "Mağazayı takip et"}
           </button>
         </section>
-        <section style={design?{order:sectionOrder("products")}:undefined} className="sf-container sf-catalog" id="products">
+        <section
+          style={design ? { order: sectionOrder("products") } : undefined}
+          className="sf-container sf-catalog"
+          id="products"
+        >
           <div className="sf-catalog-heading">
             <div>
               <span className="sf-eyebrow">SEÇKİYİ KEŞFEDİN</span>
-              <h2>{productSection?.title||"Seveceğiniz bir şey var."}</h2>
+              <h2>{productSection?.title || "Seveceğiniz bir şey var."}</h2>
             </div>
-            <p>{productSection?.description||"Size iyi gelen parçayı bulun."}</p>
+            <p>
+              {productSection?.description || "Size iyi gelen parçayı bulun."}
+            </p>
           </div>
           <div className="sf-toolbar">
             <label className="sf-search">
@@ -586,7 +688,7 @@ export function Storefront({ store }: { store: Store }) {
           </div>
         </section>
         <StoreAbout
-          style={design?{order:design.sections.length}:undefined}
+          style={design ? { order: design.sections.length } : undefined}
           store={store}
           onMissingSocial={(platform) =>
             setMessage(
@@ -594,8 +696,98 @@ export function Storefront({ store }: { store: Store }) {
             )
           }
         />
-        {design?.sections.filter(section=>section.visible&&!['hero','products'].includes(section.kind)).map(section=><section key={section.id} className="sf-container sf-catalog" style={{order:sectionOrder(section.kind)}} aria-label={section.title}><div className="sf-catalog-heading"><div><h2>{section.title}</h2><p>{section.description}</p></div></div>{section.kind==='collections'||section.kind==='instagram'?<><div className="sf-product-grid">{catalogue.items.slice(0,section.kind==='collections'?3:4).map(product=><button key={product.id} className="sf-product" onClick={()=>setModal(product)}><Image src={product.image} width={240} height={240} alt={product.name}/><strong>{product.name}</strong></button>)}</div>{section.kind==='instagram'&&store.socials.find(social=>social.platform==='Instagram')&&<a href={store.socials.find(social=>social.platform==='Instagram')!.url} target="_blank" rel="noreferrer">Instagram’da Gör</a>}</>:section.kind==='testimonials'?<p>Henüz değerlendirme yok.</p>:section.kind==='video'&&youtubeVideoId(section.videoUrl)?<iframe title={section.title} src={`https://www.youtube-nocookie.com/embed/${youtubeVideoId(section.videoUrl)}`} width="100%" height="360" allow="fullscreen; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin"/>:section.kind==='bento'?<a className="sf-button" href="#products" style={{background:design.accent,color:accentForeground(design.accent)}}>Ürünleri Keşfet</a>:section.kind==='faq'?<p>Ürün, teslimat ve iade koşulları için mağazanın iletişim kanallarına başvurabilirsiniz.</p>:null}</section>)}
-        <section style={design?{order:design.sections.length+1}:undefined} className="sf-container sf-bottom-note">
+        {design?.sections
+          .filter(
+            (section) =>
+              section.visible && !["hero", "products"].includes(section.kind),
+          )
+          .map((section) => (
+            <section
+              key={section.id}
+              className="sf-container sf-catalog"
+              style={{ order: sectionOrder(section.kind) }}
+              aria-label={section.title}
+            >
+              <div className="sf-catalog-heading">
+                <div>
+                  <h2>{section.title}</h2>
+                  <p>{section.description}</p>
+                </div>
+              </div>
+              {section.kind === "collections" ||
+              section.kind === "instagram" ? (
+                <>
+                  <div className="sf-product-grid">
+                    {catalogue.items
+                      .slice(0, section.kind === "collections" ? 3 : 4)
+                      .map((product) => (
+                        <button
+                          key={product.id}
+                          className="sf-product"
+                          onClick={() => setModal(product)}
+                        >
+                          <Image
+                            src={product.image}
+                            width={240}
+                            height={240}
+                            alt={product.name}
+                          />
+                          <strong>{product.name}</strong>
+                        </button>
+                      ))}
+                  </div>
+                  {section.kind === "instagram" &&
+                    store.socials.find(
+                      (social) => social.platform === "Instagram",
+                    ) && (
+                      <a
+                        href={
+                          store.socials.find(
+                            (social) => social.platform === "Instagram",
+                          )!.url
+                        }
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        Instagram’da Gör
+                      </a>
+                    )}
+                </>
+              ) : section.kind === "testimonials" ? (
+                <p>Henüz değerlendirme yok.</p>
+              ) : section.kind === "video" &&
+                youtubeVideoId(section.videoUrl) ? (
+                <iframe
+                  title={section.title}
+                  src={`https://www.youtube-nocookie.com/embed/${youtubeVideoId(section.videoUrl)}`}
+                  width="100%"
+                  height="360"
+                  allow="fullscreen; picture-in-picture"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                />
+              ) : section.kind === "bento" ? (
+                <a
+                  className="sf-button"
+                  href="#products"
+                  style={{
+                    background: design.accent,
+                    color: accentForeground(design.accent),
+                  }}
+                >
+                  Ürünleri Keşfet
+                </a>
+              ) : section.kind === "faq" ? (
+                <p>
+                  Ürün, teslimat ve iade koşulları için mağazanın iletişim
+                  kanallarına başvurabilirsiniz.
+                </p>
+              ) : null}
+            </section>
+          ))}
+        <section
+          style={design ? { order: design.sections.length + 1 } : undefined}
+          className="sf-container sf-bottom-note"
+        >
           <Icon name="storefront" />
           <div>
             <h2>Küçük bir mağaza. Kendine özgü bir dünya.</h2>
@@ -623,7 +815,7 @@ export function Storefront({ store }: { store: Store }) {
           Alceix <span>ile oluşturuldu</span>
           <Icon name="north_east" />
         </Link>
-        <span>Sipariş ve ödeme bağlantısı bekleniyor</span>
+        <span>Siparişlerinizi hesabınızdan takip edin</span>
       </footer>
       <p className="sf-status" role="status">
         {message}
@@ -703,10 +895,17 @@ export function Storefront({ store }: { store: Store }) {
                   <strong>{money.format(total)}</strong>
                 </div>
                 <p className="sf-demo-note">
-                  Sepetiniz güncel ürün fiyatlarıyla hesaplanır. Sipariş ve
-                  ödeme bağlantısı henüz aktif değildir; kargo dahil değildir ve
-                  stok ayrılmaz.
+                  Sepetiniz güncel ürün fiyatlarıyla hesaplanır. Kargo ödeme
+                  hazırlığında doğrulanır. Stok sipariş oluşturulurken ayrılır.
                 </p>
+                {store.real && quote?.valid && !isWorking && (
+                  <Link
+                    className="sf-button"
+                    href={`/${encodeURIComponent(store.slug)}/checkout`}
+                  >
+                    Siparişi tamamla
+                  </Link>
+                )}
               </>
             ) : (
               <div className="sf-empty">
@@ -730,7 +929,7 @@ export function Storefront({ store }: { store: Store }) {
               key={modal.id}
               product={modal}
               storeName={store.name}
-              onAdd={(quantity) => add(modal, quantity)}
+              onAdd={(quantity, variant) => add(modal, quantity, variant)}
             />
           )
         )}

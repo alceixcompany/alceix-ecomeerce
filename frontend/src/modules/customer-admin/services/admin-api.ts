@@ -1,8 +1,8 @@
-import { z } from "zod";
 import { api } from "@/lib/http";
+import { z } from "zod";
 import {
-  settingsSchema,
   dashboardSchema,
+  settingsSchema,
   type StoreSettings,
 } from "../types/store";
 export const productSchema = z.object({
@@ -17,6 +17,18 @@ export const productSchema = z.object({
   currency: z.literal("TRY"),
   stock: z.number().int().nonnegative(),
   variants: z.array(z.string()),
+  options: z
+    .array(
+      z.object({
+        id: z.uuid(),
+        name: z.string(),
+        sku: z.string(),
+        priceCents: z.number().int(),
+        stock: z.number().int(),
+        reservedStock: z.number().int().optional(),
+      }),
+    )
+    .optional(),
   images: z.array(z.string()),
   status: z.enum(["live", "draft"]),
   model: z.enum(["own", "supplier"]),
@@ -60,6 +72,7 @@ export function productPayload(
     costCents,
     stock,
     variants,
+    options,
     images,
     status,
     model,
@@ -76,6 +89,17 @@ export function productPayload(
     costCents,
     stock,
     variants,
+    ...(options?.length
+      ? {
+          options: options.map((o) => ({
+            id: o.id,
+            name: o.name,
+            sku: o.sku,
+            stock: o.stock,
+            priceCents: o.priceCents,
+          })),
+        }
+      : {}),
     images,
     status,
     model,

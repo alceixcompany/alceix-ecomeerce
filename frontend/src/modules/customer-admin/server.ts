@@ -1,11 +1,12 @@
-import "server-only";
-import { redirect, notFound } from "next/navigation";
-import { serverApi } from "@/lib/server-http";
 import { ApiError } from "@/lib/http";
+import { serverApi } from "@/lib/server-http";
 import { authSchema } from "@/modules/marketing-auth";
+import { notFound, redirect } from "next/navigation";
+import "server-only";
+import { z } from "zod";
 import {
-  settingsSchema,
   dashboardSchema,
+  settingsSchema,
   type AdminStore,
 } from "./types/store";
 export async function getAdminStore(slug: string): Promise<AdminStore> {
@@ -16,8 +17,15 @@ export async function getAdminStore(slug: string): Promise<AdminStore> {
       settingsSchema,
       true,
     );
+    const access = await serverApi(
+      `/stores/${encodeURIComponent(slug)}/capabilities`,
+      z.object({ owner: z.boolean(), permissions: z.array(z.string()) }),
+      true,
+    );
     return {
       ...settings,
+      isOwner: access.owner,
+      permissions: access.permissions,
       initials: settings.name
         .split(/\s+/)
         .slice(0, 2)

@@ -1,6 +1,17 @@
-import { Suspense } from "react";
-import { notFound } from "next/navigation";
+import { StoreCommerceScreen } from "@/modules/commerce";
 import { getAdminStore } from "@/modules/customer-admin/server";
-import { SuppliersScreen } from "@/modules/customer-admin/screens/suppliers-screen";
-export const metadata={title:"Tedarikçiler & Ürün Kataloğu | Alceix",robots:{index:false,follow:false}};
-export default async function Page({params}:{params:Promise<{storeSlug:string}>}){const {storeSlug}=await params;const store=await getAdminStore(storeSlug);if(!store)notFound();return <Suspense fallback={<p>Katalog yükleniyor…</p>}><SuppliersScreen key={storeSlug} store={store}/></Suspense>;}
+export const metadata = {
+  title: "Mağaza yönetimi | Alceix",
+  robots: { index: false, follow: false },
+};
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ storeSlug: string }>;
+}) {
+  const { storeSlug } = await params;
+  const store = await getAdminStore(storeSlug);
+  return (
+    <StoreCommerceScreen key={store.id} store={store} section="suppliers" />
+  );
+}

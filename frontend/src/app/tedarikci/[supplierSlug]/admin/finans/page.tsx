@@ -1,3 +1,4 @@
-import {SupplierFinance} from "@/modules/supplier-admin/screens/supplier-finance";
-export const metadata={title:"Tedarikçi Cüzdan & Finans | Alceix"};
-export default function Page(){return <SupplierFinance/>;}
+import { WorkspaceScreen } from "@/modules/partner-workspace";
+export default function Page() {
+  return <WorkspaceScreen section="wallet" />;
+}

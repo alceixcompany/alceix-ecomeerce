@@ -1,3 +1,4 @@
-import {SalesScreen} from '@/modules/platform-admin';
-export const metadata={title:'Satışlar & Siparişler | Alceix Ana Yönetim'};
-export default function Page(){return <SalesScreen/>;}
+import { ApiPlatformScreen } from "@/modules/platform-admin/api";
+export default function Page() {
+  return <ApiPlatformScreen section="sales" />;
+}

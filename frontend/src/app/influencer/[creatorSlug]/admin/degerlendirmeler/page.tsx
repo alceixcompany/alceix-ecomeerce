@@ -1,2 +1,4 @@
-import {CreatorReviews} from '@/modules/influencer-admin';
-export default function Page(){return <CreatorReviews/>;}
+import { WorkspaceScreen } from "@/modules/partner-workspace";
+export default function Page() {
+  return <WorkspaceScreen section="reviews" />;
+}

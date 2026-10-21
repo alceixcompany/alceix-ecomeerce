@@ -1,3 +1,4 @@
-import {SupplierTeam} from "@/modules/supplier-admin/screens/supplier-team";
-export const metadata={title:"Tedarikçi Ekip Yönetimi | Alceix"};
-export default function Page(){return <SupplierTeam/>;}
+import { WorkspaceScreen } from "@/modules/partner-workspace";
+export default function Page() {
+  return <WorkspaceScreen section="team" />;
+}

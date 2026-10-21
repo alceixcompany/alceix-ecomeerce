@@ -1,5 +1,5 @@
-import { z } from "zod";
 import { api } from "@/lib/http";
+import { z } from "zod";
 export const publicStoreSchema = z.object({
   id: z.uuid(),
   slug: z.string(),
@@ -19,6 +19,18 @@ export const publicStoreSchema = z.object({
   canPurchase: z.boolean(),
 });
 export const publicProductSchema = z.object({
+  variants: z.array(z.string()).optional(),
+  options: z
+    .array(
+      z.object({
+        id: z.uuid(),
+        name: z.string(),
+        sku: z.string().optional(),
+        priceCents: z.number().int(),
+        stock: z.number().int(),
+      }),
+    )
+    .optional(),
   id: z.uuid(),
   name: z.string(),
   category: z.string(),
@@ -44,10 +56,18 @@ export const publicListSchema = z.object({
 });
 export const cartSchema = z.object({
   version: z.number(),
-  lines: z.array(z.object({ productId: z.uuid(), quantity: z.number() })),
+  lines: z.array(
+    z.object({
+      productId: z.uuid(),
+      quantity: z.number(),
+      variant: z.string().optional(),
+    }),
+  ),
   items: z.array(
     z.object({
       productId: z.uuid(),
+      variant: z.string().optional(),
+      variantId: z.string().optional(),
       quantity: z.number(),
       name: z.string(),
       image: z.string(),
@@ -92,6 +112,8 @@ export function toStoreProduct(
 ): import("../data/stores").StoreProduct {
   return {
     id: product.id,
+    variants: product.variants,
+    options: product.options,
     name: product.name,
     category: product.category,
     description: product.description,

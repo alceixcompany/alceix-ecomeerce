@@ -1,3 +1,4 @@
-import {PlatformLive} from '@/modules/platform-admin';
-export const metadata={title:'Canlı Destek | Alceix Ana Yönetim'};
-export default function Page(){return <PlatformLive/>;}
+import { ApiPlatformScreen } from "@/modules/platform-admin/api";
+export default function Page() {
+  return <ApiPlatformScreen section="live" />;
+}

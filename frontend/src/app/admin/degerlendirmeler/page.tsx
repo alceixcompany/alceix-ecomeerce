@@ -1,3 +1,4 @@
-import {PlatformReviews} from '@/modules/platform-admin';
-export const metadata={title:'Değerlendirmeler | Alceix Ana Yönetim'};
-export default function Page(){return <PlatformReviews/>;}
+import { ApiPlatformScreen } from "@/modules/platform-admin/api";
+export default function Page() {
+  return <ApiPlatformScreen section="reviews" />;
+}

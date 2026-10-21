@@ -1,3 +1,4 @@
-import {PlatformMessages} from '@/modules/platform-admin';
-export const metadata={title:'Platform Görüşmeleri | Alceix Ana Yönetim'};
-export default function Page(){return <PlatformMessages/>;}
+import { ApiPlatformScreen } from "@/modules/platform-admin/api";
+export default function Page() {
+  return <ApiPlatformScreen section="messages" />;
+}

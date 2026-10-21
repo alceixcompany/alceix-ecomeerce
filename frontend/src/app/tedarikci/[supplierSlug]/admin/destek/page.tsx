@@ -1,3 +1,4 @@
-import {SupplierSupport} from "@/modules/supplier-admin/screens/supplier-support";
-export const metadata={title:"Tedarikçi Destek | Alceix"};
-export default function Page(){return <SupplierSupport/>;}
+import { WorkspaceScreen } from "@/modules/partner-workspace";
+export default function Page() {
+  return <WorkspaceScreen section="support" />;
+}

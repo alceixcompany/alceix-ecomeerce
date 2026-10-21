@@ -1,3 +1,4 @@
-import {PlatformBroadcast} from '@/modules/platform-admin';
-export const metadata={title:'Toplu SMS | Alceix Ana Yönetim'};
-export default function Page(){return <PlatformBroadcast channel="sms"/>;}
+import { ApiPlatformScreen } from "@/modules/platform-admin/api";
+export default function Page() {
+  return <ApiPlatformScreen section="sms" />;
+}

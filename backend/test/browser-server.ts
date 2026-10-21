@@ -11,9 +11,15 @@ import { mongoFixture } from "./mongo-fixture";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import {
+  browserGateway,
+  browserGatewaySecret,
+  browserGatewayToken,
+} from "./browser-gateway";
 async function main() {
   const fixture = await mongoFixture(),
     directory = await mkdtemp(join(tmpdir(), "alceix-e2e-media-"));
+  const gateway = await browserGateway();
   let app: INestApplication | undefined,
     closing = false;
   const cleanup = async () => {
@@ -24,6 +30,7 @@ async function main() {
     } finally {
       try {
         await fixture.cleanup();
+        await gateway.close();
       } finally {
         await rm(directory, { recursive: true, force: true });
       }
@@ -43,6 +50,9 @@ async function main() {
         MONGODB_URI: fixture.uri,
         FRONTEND_ORIGIN: "http://localhost:3010",
         MEDIA_DIRECTORY: directory,
+        COMMERCE_GATEWAY_URL: gateway.url,
+        COMMERCE_GATEWAY_TOKEN: browserGatewayToken,
+        COMMERCE_WEBHOOK_SECRET: browserGatewaySecret,
       }),
     );
     // This account exists only in the isolated, disposable E2E database.

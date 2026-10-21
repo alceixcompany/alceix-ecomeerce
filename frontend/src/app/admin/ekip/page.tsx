@@ -1,3 +1,4 @@
-import {PlatformTeam} from '@/modules/platform-admin';
-export const metadata={title:'Ekip & Yetkiler | Alceix Ana Yönetim'};
-export default function Page(){return <PlatformTeam/>;}
+import { ApiPlatformScreen } from "@/modules/platform-admin/api";
+export default function Page() {
+  return <ApiPlatformScreen section="staff" />;
+}

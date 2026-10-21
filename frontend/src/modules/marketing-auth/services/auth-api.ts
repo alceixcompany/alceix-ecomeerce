@@ -1,7 +1,7 @@
-import { z } from "zod";
 import { api, messageSchema } from "@/lib/http";
+import { z } from "zod";
 export const authSchema = z.object({
-  platformAdmin:z.boolean().default(false),
+  platformAdmin: z.boolean().default(false),
   user: z.object({ id: z.uuid(), name: z.string(), email: z.email() }),
   stores: z.array(
     z.object({ id: z.uuid(), slug: z.string(), name: z.string() }),
@@ -9,7 +9,13 @@ export const authSchema = z.object({
 });
 export function submitAuth(
   register: boolean,
-  payload: { email: string; password: string; name?: string; store?: string },
+  payload: {
+    email: string;
+    password: string;
+    name?: string;
+    store?: string;
+    referralCode?: string;
+  },
 ) {
   return api(`/auth/${register ? "register" : "login"}`, authSchema, {
     method: "POST",
@@ -29,4 +35,9 @@ export function currentAccount() {
   return api("/auth/me", authSchema);
 }
 
-export function resetPassword(token:string,password:string){return api('/auth/reset-password',messageSchema,{method:'POST',body:JSON.stringify({token,password})});}
+export function resetPassword(token: string, password: string) {
+  return api("/auth/reset-password", messageSchema, {
+    method: "POST",
+    body: JSON.stringify({ token, password }),
+  });
+}

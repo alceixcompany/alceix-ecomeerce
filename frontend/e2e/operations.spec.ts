@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 const origin = "http://localhost:3010";
 test("committed support replies preserve other drafts and recover a failed draft refresh", async ({
@@ -498,16 +498,16 @@ test("platform staff reply reaches the merchant and private attachments require 
     ).toContainText("Özel belgeyi gönderiyorum.");
     const downloadPromise = staff.waitForEvent("download");
     await staff
-      .getByRole("button", { name: "platform-document.txt ↓", exact: true })
+      .getByRole("link", { name: "platform-document.txt", exact: true })
       .click();
     expect((await downloadPromise).suggestedFilename()).toBe(
       "platform-document.txt",
     );
     await staff
-      .getByLabel("Destek Yanıtı", { exact: true })
+      .getByLabel("Yanıt", { exact: true })
       .fill("Platform görevlisinin kalıcı yanıtı");
     await staff
-      .getByRole("button", { name: "Yanıt & Durumu Kaydet", exact: true })
+      .getByRole("button", { name: "Yanıtı gönder", exact: true })
       .click();
     await expect(
       staff.getByRole("log", { name: "Talep yazışmaları" }),

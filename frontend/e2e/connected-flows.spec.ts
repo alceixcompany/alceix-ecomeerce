@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 test("account, settings, products, media, storefront and cart work through the same-origin proxy", async ({
@@ -18,8 +18,9 @@ test("account, settings, products, media, storefront and cart work through the s
   await page.getByRole("button", { name: "Ücretsiz Hesap Oluştur" }).click();
   await expect(page).toHaveURL(/\/admin$/);
   let adminPath = new URL(page.url()).pathname;
-  await expect(page.locator(".ad-chart-selected")).toContainText("—");
-  await expect(page.locator(".ad-chart-selected")).not.toContainText("₺0");
+  await expect(page.locator(".ad-chart-selected")).toContainText(
+    "₺0,00 satış geliri",
+  );
   await page.getByRole("link", { name: "Mağaza Profili & Ayarlar" }).click();
   await expect(
     page.getByRole("heading", { name: "Mağaza Profili & Ayarlar" }),
@@ -40,11 +41,17 @@ test("account, settings, products, media, storefront and cart work through the s
   const oldStorePath = adminPath.replace(/\/admin$/, "");
   const nextSlug = `browser-renamed-${randomUUID().slice(0, 8)}`;
   await page.getByLabel("Özel Alceix Mağaza URL’si (Slug)").fill(nextSlug);
-  await page.getByRole("button", { name: "Kaydet & Önizlemeyi Güncelle" }).click();
+  await page
+    .getByRole("button", { name: "Kaydet & Önizlemeyi Güncelle" })
+    .click();
   await expect(page).toHaveURL(`/${nextSlug}/admin/ayarlar`);
   adminPath = `/${nextSlug}/admin`;
-  await expect(page.getByLabel("Özel Alceix Mağaza URL’si (Slug)")).toHaveValue(nextSlug);
-  const oldStoreResponse = await page.request.get(`/api/v1/public/stores${oldStorePath}`);
+  await expect(page.getByLabel("Özel Alceix Mağaza URL’si (Slug)")).toHaveValue(
+    nextSlug,
+  );
+  const oldStoreResponse = await page.request.get(
+    `/api/v1/public/stores${oldStorePath}`,
+  );
   expect(oldStoreResponse.status()).toBe(404);
   await page.getByRole("link", { name: "Ürün Yönetimi", exact: true }).click();
   await page.getByRole("button", { name: "Yeni Ürün Ekle" }).click();
