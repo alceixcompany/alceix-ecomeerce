@@ -1,42 +1,42 @@
-# Frontend
+# Alceix frontend
 
-8 Ekim: kişisel profil, CRM/taslaklar, mağaza ekibi/RBAC, özel dosyalı destek, platform destek ve iletişim formu gerçek API'ye bağlı. Diğer ticari demo alanları ve 92 rotanın durumu [önceki envanterde](../backend/docs/implementation-review-2026-10-08.md). Frontend tedarikçi/influencer admin hâlâ geçici platform demo kapısını kullanır. Gerçek partner sahipliği/onboarding/ekip/ticaret backend'i 13 Ekim'de eklendi; panel adaptörleri ve rol kapısı henüz bağlanmadı.
+Next.js App Router, React ve TypeScript. Mevcut panel/vitrin tasarımını kullanan gerçek MongoDB backend bağlantıları vardır. Güncel kapsam, rota/API eşlemesi ve kalan sınırlar: [21 Ekim teslim raporu](../docs/releases/2026-10-21.md).
 
-## Tedarikçi yönetimi
+## Çalışma alanları
 
-Panel: `/tedarikci/modatekstil/admin` (diğer firma slug'ları da desteklenir).
+- `/{storeSlug}`: public katalog, varyant seçimi, sunucu sepeti; `/{storeSlug}/checkout`: oturumlu sipariş oluşturma.
+- `/{storeSlug}/admin`: mağaza yetkilerine göre katalog/varyant, sipariş/ödeme/kargo/iade/fatura, CRM, iletişim/kupon, B2B tedarik, iş birliği/kampanya, finans, AI stüdyo, ekip, destek ve vitrin tasarımı.
+- `/hesabim`: mağazalar/partnerler, kendi başvuruları, siparişler, adresler, profil/izin/doğrulama, bildirim, cüzdan, yorum ve referanslar.
+- `/tedarikci`, `/influencer` ve `/{tedarikci|influencer}/{slug}`: gerçek public dizin/profil.
+- `/tedarikci/{supplierSlug}/admin`, `/influencer/{creatorSlug}/admin`: gerçek partner sahipliği/üyeliği ile kendi paneli. URL'deki slug veya platform admin rolü partner sahipliği sağlamaz.
+- `/admin`: sunucuda atanmış platform sayfa/yazma yetkileri; başvuru/üye/personel, satış/finans, destek, moderasyon, toplu iletişim ve operasyonlar.
 
-- `/urunler`: B2B katalog, ürün ekleme/düzenleme, yayın durumu, stok, arama, filtre, sıralama, sayfalama ve CSV dışa aktarma.
-- `/finans`: hakediş özeti, işlem filtreleri, IBAN düzenleme, örnek aktarım tercihi ve komisyon simülatörü.
-- `/siparisler`: yalnızca bağlı aktif Alceix mağazalarına sipariş oluşturma, minimum adet/stok kontrolü, sipariş ayrıntısı, kargo takibi ve paketleme listesi.
-- `/studyo`: model/sahne ayarları, dört örnek görsel varyasyonu, galeri, indirme ve katalog kapak görseli seçimi.
-- `/mesajlar`: bağlı mağazalarla yerel sohbet; harici bağlantı, e-posta ve telefon paylaşımı engellenir.
-- `/ekip`: davet taslağı, görev seçimi, rol düzenleme ve ekip kaydını duraklatma.
-- `/destek`: talep oluşturma, arama, durum filtresi, yanıt, kapatma ve yeniden açma.
+Yeni ekranlar `account`, `commerce`, `partner-directory`, `partner-workspace` ve `platform-admin` modüllerindedir. Mutasyonlar özellik servisleri üzerinden HTTP ve Zod doğrulaması kullanır. Salt okunur ekranlar yetkiyi backend'den alır; menü gizlemek tek güvenlik kontrolü değildir. Eski demo modülleri/testleri tarihsel kaynak olarak depoda bulunur; güncel partner ve platform rotaları bunları kullanmaz.
 
-Veriler firma bazında tarayıcıda saklanır. Ek araçların kaydı `alceix:supplier:<firma-id>:tools:v1` anahtarında doğrulanarak yüklenir. Bunlar demo akışlarıdır: gerçek AI üretimi, ödeme/IBAN aktarımı, kargo entegrasyonu, e-posta daveti, sunucu mesajlaşması ve firmanın gerçek hesap/üyelik sahipliği bağlı değildir. AI stüdyo mevcut örnek görselleri kullanır; krediler örnek sayaçtır. Siparişler son tüketiciye satış açmaz.
+Listelerde URL tabanlı arama/sayfalama, veri durumlarında skeleton/boş/hata/tekrar deneme, süreçlerde sürüm ve kararlı istek kimlikleri bulunur. Ödeme/kredi/para çekme sonuçları doğrulanan backend durumundan gelir. Görseller mevcut backend WebP medya akışını kullanır. Dış sağlayıcı hesabı ve gerçek vendor adaptörleri ayrıca gerekir; test fixture'ı canlı entegrasyon değildir.
 
-Doğrulama: `node --test src/modules/supplier-admin/utils/*.test.mjs`, `npm run lint`, `npm run build`.
+## Kurulum
 
-Geliştirmeye başlamadan önce [frontend geliştirme kurallarını](./AGENTS.md) okuyun. Modül yapısı, rota düzeni, veri erişimi ve devir teslim standartları bu dosyada tanımlıdır.
+Önce MongoDB replica set ve backend'i başlatın: [backend kurulumu](../backend/README.md). Frontend içinde:
 
-## Kurulum ve doğrulama
+```bash
+npm ci
+cp .env.example .env.local
+npm run dev
+```
 
-Önce MongoDB replica set ve backend'i [backend README](../backend/README.md) üzerinden hazırlayın. `frontend/` içinde `npm ci`, yeni ortamda `.env.example` → `.env.local`, ardından `npm run dev`. Var olan `.env.local` dosyasını ezmeyin. Normal backend adresi `http://127.0.0.1:4000`; tarayıcı istekleri aynı origin `/api/v1` proxy üzerinden gider.
+Backend varsayılan `http://127.0.0.1:4000`, frontend `http://localhost:3000`. Tarayıcı API istekleri `/api/v1` üzerinden aynı origin proxy'sini kullanır. Gizli anahtarlar frontend ortamına konmaz. Kendi hesabınızla `/kayit-ol` üzerinden başlayın; partner için hesap başvurusu/onay gerekir.
+
+## Doğrulama
 
 ```bash
 npm run lint
-npm run build
+npx tsc --noEmit
 node --test $(rg --files src -g '*.test.mjs')
 npm run test:e2e
+npm run build
 ```
 
-Playwright geçici backend 4010 / production frontend 3010 ve izole MongoDB replica set açar; test sonunda kapatır. Aynı `.next` dizini kullanıldığı için mevcut `next start` test öncesi kapalı olmalıdır. Sonrasında normal API ayarıyla `npm run build` tekrar çalıştırın. Kişisel veri/medya ve test çıktıları Git dışında kalır.
+Playwright ayrı portlarda production Next.js, Nest, geçici Mongo replica set ve yalnız loopback provider fixture'ını başlatır. Gerçek yerel `.env`, demo DB ve sağlayıcı hesapları kullanılmaz. Testler bittikten sonra normal `npm run build`, E2E'nin API adresini `.next` içinde bırakmamak için yeniden çalıştırılır. Test çıktıları Git dışındadır.
 
-Tüm geliştirme kuralları [AGENTS.md](AGENTS.md) içinde; kurulu paket sürümleri `package.json` ve lock dosyasıyla belirlenir.
-
-9 Ekim: gerçek sipariş liste/detay/manüel oluşturma/adres/not/iptal, dashboard sipariş sayıları ve sunucuda CMS taslak/yayın bağlandı. Ödeme bekler; sağlayıcı bağlı değildir. Önizleme gerçek katalog kullanır; sipariş oluşturmaz. Kapsam ve eksikler: [güncel rapor](../backend/docs/implementation-review-2026-10-09.md).
-
-## 13 Ekim backend teslimi
-
-[Backend raporu](../backend/docs/implementation-review-2026-10-13.md) her ekranın API eşlemesini ve eksik checkout/alıcı sipariş/dönüş/doğrulama/partner davet sayfalarını içerir. Yeni backend'ler [rota envanterinde](../backend/docs/api-route-inventory.md). Bu aşamada mevcut görseller/CSS değiştirilmedi; burada anlatılan demo araçlar gerçek ödeme/AI/gönderim başarıları sayılmaz. Provider HTTP bridge sözleşmesi vardır, gerçek vendor adaptörleri yoktur.
+Geliştirme rehberi: [AGENTS.md](AGENTS.md). API envanteri: [backend/docs/api-route-inventory.md](../backend/docs/api-route-inventory.md). Harici entegrasyon sözleşmesi: [gateway v1](../backend/docs/integration-gateway-v1.md).

@@ -158,7 +158,7 @@ docs/
 
 ## 13 Ekim ticari backend kuralları
 
-- Güncel kapsam [13 Ekim raporu](docs/implementation-review-2026-10-13.md), provider kontratı [gateway v1](docs/integration-gateway-v1.md), sınırlar [005 kararında](docs/decisions/005-commerce-and-provider-boundaries.md). Önceki raporlardaki "yok" ifadeleri güncel kod yerine kaynak alınmaz.
+- Güncel ekran/API kapsamı [21 Ekim teslim raporunda](../docs/releases/2026-10-21.md); backend'in önceki kapsamı [13 Ekim raporunda](docs/implementation-review-2026-10-13.md), provider kontratı [gateway v1](docs/integration-gateway-v1.md), sınırlar [005 kararında](docs/decisions/005-commerce-and-provider-boundaries.md). Önceki raporlardaki "yok" ifadeleri güncel kod yerine kaynak alınmaz.
 - Merchant/partner/account scope UUID'lerini ve capability'lerini ayrı doğrula. Partner erişimi varsayılan owner-only; team erişimi açık capability ister. Store editor/support/viewer ile partner operations/finance/support/viewer aynı yetki seti değildir. Banka/payout/ekip yetkilerini sırf read izni var diye genişletme.
 - Gateway ayarı vendor entegrasyonu değildir. HTTP kabulü terminal başarı değildir; sonuç amount/currency/reference/tracking/actor/scope ile ve imzayla kontrol edilir. Aynı iş UUID'si tekrar gönderilir; terminal provider failure transport retry sayılmaz. Callback/pull aynı domain handler ve receipt'i kullanır.
 - Network, SMTP, AI binary ve provider cancellation DB transaction dışında kalır. Side effect'e ihtiyacı olan business transaction kalıcı job/outbox oluşturur. Ambiguous dış işlemde rezervasyon/escrow'u teyitsiz bırakma; opt-out sonrası belirsiz gönderimi sahte skipped yapma.

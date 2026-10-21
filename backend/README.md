@@ -1,14 +1,14 @@
 # Alceix backend
 
-NestJS + TypeScript modüler monolit, MongoDB/Mongoose persistence. İş alanları auth/users/stores/catalog/media ve ticari modüllere ayrıdır; tam kapsam aşağıda ve güncel rapordadır. Ekip üyeliği stores modülündedir. Controller/DTO, kullanım senaryosu/port, domain ve adaptörler ayrı tutulur. Kurallar: [AGENTS.md](AGENTS.md). Kararlar: [001-backend-foundation.md](docs/decisions/001-backend-foundation.md). Kapsam ve eksikler: [13 Ekim geliştirme raporu](docs/implementation-review-2026-10-13.md).
+NestJS + TypeScript modüler monolit, MongoDB/Mongoose persistence. İş alanları auth/users/stores/catalog/media ve ticari modüllere ayrıdır; tam kapsam aşağıda ve güncel rapordadır. Ekip üyeliği stores modülündedir. Controller/DTO, kullanım senaryosu/port, domain ve adaptörler ayrı tutulur. Kurallar: [AGENTS.md](AGENTS.md). Kararlar: [001-backend-foundation.md](docs/decisions/001-backend-foundation.md). Kapsam ve eksikler: [21 Ekim teslim raporu](../docs/releases/2026-10-21.md).
 
-## Güncel kapsam — 13 Ekim 2026
+## Güncel kapsam — 21 Ekim 2026
 
 Gerçek partner başvuru/onay/sahipliği, katalog/varyant/stok, karşılıklı iş bağlantıları/mesaj/teklif/kampanya, checkout/kupon/ödeme/kargo/iade/finans/para çekme onayı, B2B escrow, AI kredi/iş, CRM ve izinli bildirim batch'leri, doğrulama/adres defteri, referans/yorum/fatura, platform personeli/audit/canlı destek ve partner ekip/destek API'leri eklendi. Günlük satış API'si UTC tahsilat teyidi üzerinden son 1–90 günü verir; eski kaydın bilinmeyen ödeme tarihi uydurulmaz.
 
 Adım adım değişiklikler, sınırlar, test sonuçları, ekran/API eşlemesi ve eksik sayfalar: [13 Ekim raporu](docs/implementation-review-2026-10-13.md). [API rota envanteri](docs/api-route-inventory.md), [gateway sözleşmesi](docs/integration-gateway-v1.md), [mimari karar](docs/decisions/005-commerce-and-provider-boundaries.md).
 
-Mevcut frontend'de önceki auth/katalog/ayar/CRM/ekip/destek/sipariş/CMS bağlantıları korunur. Yeni ticari ekranların önemli bölümü hâlâ demo veri ve eski geçici panel kapısı kullanır; backend API'sinin hazır olması ekranın bağlandığı anlamına gelmez. Görsel tasarım bu aşamada değiştirilmedi.
+Frontend'in ticari ekranları, hesap alanı, public partner dizinleri ve gerçek partner/platform panelleri bağlandı. Ekran ihtiyaçları için buyer sipariş listesi/ayrıntısı, güvenli partner katalog okuması, platform işlem/politika/durum okuması, authored reviews ve aktöre özel AI satın alma geçmişi eklendi. Tam eşleme ve doğrulama: [21 Ekim raporu](../docs/releases/2026-10-21.md). Önceki raporlar tarihsel kapsamı gösterir.
 
 Gateway HTTP adaptörü gerçek vendor SDK'sı değildir. Seçilen ödeme/kargo/banka/AI/mesaj/fiscal sağlayıcıları için bridge/adaptör implementasyonu ve canlı test gerekir. Config veya policy yokken sahte başarı üretilmez. Komisyon/iade/kargo/AI/referans şartları açıkça yapılandırılır. Perakende iade tam sipariş içindir; B2B katalog ithali mağazada stok yaratmaz.
 
@@ -16,7 +16,7 @@ Gateway HTTP adaptörü gerçek vendor SDK'sı değildir. Seçilen ödeme/kargo/
 
 Root hesap sunucu CLI'si ile atanır: `npm run admin:role -- grant private-admin@example.com` / `revoke`. CLI hesap oluşturmaz, demo hesabını root yapmayın. Root personel rolünü/sayfa izinlerini/yazma hakkını server API üzerinden yönetir; public profil veya UI rol seçimi yetki vermez. Hesap duraklatma oturumları iptal eder.
 
-Mağaza ekip sözleşmesi owner dahil 50, partner ekibi owner dahil 100 kayıttır. Davetler hash'li, 7 gün süreli ve tek kullanımlıktır; e-postası farklı hesap kabul edemez. Link hazırlamak e-posta göndermek değildir. Mağaza davet sayfası mevcut, partner davet kabul sayfası frontend'de eksiktir. Finans ekibine verilen partner yetkisi okuma içindir; banka değişikliği/para çekme/ekip owner-only, payout review platform finance yetkisine bağlıdır.
+Mağaza ekip sözleşmesi owner dahil 50, partner ekibi owner dahil 100 kayıttır. Davetler hash'li, 7 gün süreli ve tek kullanımlıktır; e-postası farklı hesap kabul edemez. Link hazırlamak e-posta göndermek değildir. Mağaza ve partner davet kabul ekranları frontend'de mevcuttur. Finans ekibine verilen partner yetkisi okuma içindir; banka değişikliği/para çekme/ekip owner-only, payout review platform finance yetkisine bağlıdır.
 
 ## Yerelde çalıştırma
 
