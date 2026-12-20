@@ -7,12 +7,15 @@ import {
   type GatewayPort,
   type GatewayOperation,
   type GatewayRequests,
+  PAYMENT_CALLBACK,
+  type PaymentCallbackPort,
 } from "./gateway.port";
 @Injectable()
 export class IntegrationsService {
   constructor(
     @Inject(GATEWAY) private readonly gateway: GatewayPort,
     @Inject(CONFIG) private readonly config: AppConfig,
+    @Inject(PAYMENT_CALLBACK) private readonly callbacks: PaymentCallbackPort,
   ) {}
   status() {
     return {
@@ -34,13 +37,16 @@ export class IntegrationsService {
   ) {
     return this.gateway.request(operation, input, key);
   }
+  paymentCallback(referenceId: string, token: string) {
+    return this.callbacks.complete(referenceId, token);
+  }
   verify(
     raw: Buffer | undefined,
     timestamp: string | undefined,
     signature: string | undefined,
   ) {
-    const settings = this.config.gateway;
-    if (!settings) throw unavailable("Webhook yapılandırması eksik.");
+    const secret = this.config.webhookSecret;
+    if (!secret) throw unavailable("Webhook yapılandırması eksik.");
     if (
       !raw ||
       !timestamp ||
@@ -54,7 +60,7 @@ export class IntegrationsService {
         "INVALID_SIGNATURE",
         "Webhook imzası doğrulanamadı.",
       );
-    const expected = createHmac("sha256", settings.webhookSecret)
+    const expected = createHmac("sha256", secret)
       .update(timestamp + ".")
       .update(raw)
       .digest();

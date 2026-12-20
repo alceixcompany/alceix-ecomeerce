@@ -69,7 +69,11 @@ export class OriginGuard implements CanActivate {
     if (
       !(
         request.method === "POST" &&
-        request.path === "/api/v1/integrations/events"
+        [
+          "/api/v1/integrations/events",
+          // Browser return from iyzico's hosted page (cross-origin form POST).
+          "/api/v1/integrations/iyzico/callback",
+        ].includes(request.path)
       ) &&
       !["GET", "HEAD", "OPTIONS"].includes(request.method) &&
       request.get("origin") !== this.config.frontendOrigin

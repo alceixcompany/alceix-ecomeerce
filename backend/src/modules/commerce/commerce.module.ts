@@ -19,6 +19,7 @@ import { MongoCommerceRepository } from "./infrastructure/mongo-commerce.reposit
 import {
   CommerceController,
   IntegrationEventsController,
+  IyzicoCallbackController,
   PlatformCommerceController,
   PlatformReconciliationController,
 } from "./presentation/commerce.controller";
@@ -48,6 +49,7 @@ import { CommerceWorker } from "./infrastructure/commerce.worker";
   controllers: [
     CommerceController,
     IntegrationEventsController,
+    IyzicoCallbackController,
     PlatformCommerceController,
     PlatformReconciliationController,
   ],

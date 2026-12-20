@@ -53,6 +53,7 @@ export class CommerceService {
     id: string,
     buyer = false,
     couponCode = "",
+    ip = "",
   ) {
     this.integrations.require();
     const prior = await this.repository.orderPayment(orderId);
@@ -146,6 +147,13 @@ export class CommerceService {
         currency: "TRY",
         customerEmail: priced.email,
         returnUrl: `${this.config.frontendOrigin}/odeme-sonucu?payment=${id}`,
+        buyer: {
+          name: priced.customer,
+          phone: priced.phone,
+          city: priced.city,
+          address: priced.address,
+          ip,
+        },
       });
       await this.audit.append(actorId, storeId, "payment.request", id);
       return this.paymentView(id, storeId);

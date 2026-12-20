@@ -22,7 +22,12 @@ const environment = z.object({
   COMMERCE_GATEWAY_URL: z.url().optional(),
   COMMERCE_GATEWAY_TOKEN: z.string().min(32).optional(),
   COMMERCE_WEBHOOK_SECRET: z.string().min(32).optional(),
+  IYZICO_API_KEY: z.string().min(8).optional(),
+  IYZICO_SECRET_KEY: z.string().min(8).optional(),
+  IYZICO_BASE_URL: z.url().default("https://sandbox-api.iyzipay.com"),
+  PUBLIC_API_ORIGIN: z.url().optional(),
 });
+const iyzicoHosts = ["api.iyzipay.com", "sandbox-api.iyzipay.com"];
 export type AppConfig = ReturnType<typeof loadConfig>;
 export function loadConfig(env: NodeJS.ProcessEnv = process.env) {
   const values = environment.parse(env);
@@ -43,8 +48,46 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env) {
     values.COMMERCE_GATEWAY_TOKEN,
     values.COMMERCE_WEBHOOK_SECRET,
   ];
-  if (gatewayParts.some(Boolean) && !gatewayParts.every(Boolean))
+  if (
+    (values.COMMERCE_GATEWAY_URL || values.COMMERCE_GATEWAY_TOKEN) &&
+    !gatewayParts.every(Boolean)
+  )
     throw new Error("All gateway settings must be configured together.");
+  const iyzicoParts = [
+    values.IYZICO_API_KEY,
+    values.IYZICO_SECRET_KEY,
+    values.PUBLIC_API_ORIGIN,
+  ];
+  if (iyzicoParts.some(Boolean) && !iyzicoParts.every(Boolean))
+    throw new Error(
+      "IYZICO_API_KEY, IYZICO_SECRET_KEY and PUBLIC_API_ORIGIN must be configured together.",
+    );
+  if (values.IYZICO_API_KEY) {
+    if (!values.COMMERCE_WEBHOOK_SECRET)
+      throw new Error(
+        "iyzico requires COMMERCE_WEBHOOK_SECRET to sign payment results.",
+      );
+    const base = new URL(values.IYZICO_BASE_URL),
+      local =
+        values.NODE_ENV !== "production" &&
+        ["localhost", "127.0.0.1", "[::1]"].includes(base.hostname);
+    if (
+      base.origin !== values.IYZICO_BASE_URL.replace(/\/$/, "") ||
+      !(
+        local ||
+        (base.protocol === "https:" && iyzicoHosts.includes(base.hostname))
+      )
+    )
+      throw new Error("IYZICO_BASE_URL must be an official iyzico API origin.");
+    const api = new URL(values.PUBLIC_API_ORIGIN!);
+    if (
+      api.origin !== values.PUBLIC_API_ORIGIN!.replace(/\/$/, "") ||
+      (values.NODE_ENV === "production" && api.protocol !== "https:")
+    )
+      throw new Error(
+        "PUBLIC_API_ORIGIN must be the backend's public origin (HTTPS in production).",
+      );
+  }
   if (values.COMMERCE_GATEWAY_URL) {
     const gatewayUrl = new URL(values.COMMERCE_GATEWAY_URL);
     if (
@@ -79,6 +122,15 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env) {
           url: values.COMMERCE_GATEWAY_URL.replace(/\/$/, ""),
           token: values.COMMERCE_GATEWAY_TOKEN!,
           webhookSecret: values.COMMERCE_WEBHOOK_SECRET!,
+        }
+      : undefined,
+    webhookSecret: values.COMMERCE_WEBHOOK_SECRET,
+    iyzico: values.IYZICO_API_KEY
+      ? {
+          apiKey: values.IYZICO_API_KEY,
+          secretKey: values.IYZICO_SECRET_KEY!,
+          baseUrl: values.IYZICO_BASE_URL.replace(/\/$/, ""),
+          callbackUrl: `${values.PUBLIC_API_ORIGIN!.replace(/\/$/, "")}/api/v1/integrations/iyzico/callback`,
         }
       : undefined,
     smtp:

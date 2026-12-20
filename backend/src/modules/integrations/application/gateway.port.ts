@@ -1,3 +1,10 @@
+export type PaymentBuyer = {
+  name: string;
+  phone: string;
+  city: string;
+  address: string;
+  ip: string;
+};
 export type GatewayRequests = {
   "events.pull": { referenceId: string };
   "identity.phone-start": { referenceId: string; phone: string };
@@ -43,6 +50,8 @@ export type GatewayRequests = {
     currency: "TRY";
     customerEmail: string;
     returnUrl: string;
+    /** Optional buyer snapshot; card providers such as iyzico require it. */
+    buyer?: PaymentBuyer;
   };
   "payment.refund": {
     referenceId: string;
@@ -149,4 +158,16 @@ export interface GatewayPort {
     input: GatewayRequests[K],
     key: string,
   ): Promise<GatewayResults[K]>;
+}
+
+export const PAYMENT_CALLBACK = Symbol("PAYMENT_CALLBACK");
+/** Browser return from a hosted payment page; the posted token is never trusted, only re-queried. */
+export interface PaymentCallbackPort {
+  complete(
+    referenceId: string,
+    token: string,
+  ): Promise<{
+    returnUrl: string;
+    event: { payload: string; timestamp: string; signature: string } | null;
+  }>;
 }

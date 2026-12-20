@@ -1,5 +1,7 @@
 # alceix-gateway-v1
 
+> iyzico kart ödemesi/iadesi doğrudan backend içinde uygulanmıştır: [006 kararı](decisions/006-iyzico-payments.md). `payment.create` isteği isteğe bağlı `buyer` (name, phone, city, address, ip) alanı taşır; bridge bunu yok sayabilir.
+
 Bu belgedeki HTTP protokolü Alceix'in entegrasyon portudur; bir ödeme/kargo firmasının resmi protokolü değildir. Sağlayıcı seçilince gerçek SDK/HTTP adaptörü bunu uygulayan güvenilir bridge içinde veya aynı portun yeni implementasyonunda yazılmalıdır. Mevcut repo HTTP istemcisini, domain kullanım senaryolarını, durable işleri ve imzalı sonuç tüketimini içerir. Canlı sağlayıcı bağlantısı yapılmadı.
 
 ## İstek/yanıt

@@ -13,6 +13,8 @@ Backend'in önceki kapsamı: [13 Ekim raporu](backend/docs/implementation-review
 Önceki geliştirmeler tarihsel olarak [8 Ekim](backend/docs/implementation-review-2026-10-08.md) ve [9 Ekim](backend/docs/implementation-review-2026-10-09.md) raporlarındadır.
 
 Kalıcı yerel örnek veriler ve canlı tarayıcı denemesi: [backend/docs/live-demo.md](backend/docs/live-demo.md).
+iyzico kart ödemeleri (Checkout Form, iade, imzalı sonuç): [006 kararı](backend/docs/decisions/006-iyzico-payments.md); anahtarlar `backend/.env.example` içinde.
+
 Mimari kararlar: [backend/docs/decisions/001-backend-foundation.md](backend/docs/decisions/001-backend-foundation.md).
 
 Geliştirme kuralları: [frontend/AGENTS.md](frontend/AGENTS.md), [backend/AGENTS.md](backend/AGENTS.md).

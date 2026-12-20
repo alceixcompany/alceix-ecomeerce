@@ -2,7 +2,7 @@ import { RateLimiter } from "./infrastructure/rate-limiter";
 import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
 import { SwaggerModule, DocumentBuilder } from "@nestjs/swagger";
-import { json } from "express";
+import { json, urlencoded } from "express";
 import type { Request, Response, NextFunction } from "express";
 import cookieParser from "cookie-parser";
 import helmet from "helmet";
@@ -17,6 +17,8 @@ export async function createApp(config: AppConfig) {
     logger: config.environment === "test" ? false : ["error", "warn", "log"],
   });
   app.setGlobalPrefix("api/v1");
+  // The API listens on 127.0.0.1, so only a local reverse proxy can forward client IPs.
+  app.getHttpAdapter().getInstance().set("trust proxy", "loopback");
   app.use(helmet());
   app.use(cookieParser());
   app.enableCors({ origin: config.frontendOrigin, credentials: true });
@@ -61,6 +63,11 @@ export async function createApp(config: AppConfig) {
       }
       next();
     },
+  );
+  // iyzico returns the shopper with a form-encoded POST carrying only a token.
+  app.use(
+    "/api/v1/integrations/iyzico/callback",
+    urlencoded({ extended: false, limit: "8kb", parameterLimit: 20 }),
   );
   app.use(
     json({

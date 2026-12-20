@@ -11,8 +11,11 @@ import {
   Body,
   Req,
   Headers,
+  Query,
+  Res,
   UseGuards,
 } from "@nestjs/common";
+import type { Response } from "express";
 import { createHash } from "node:crypto";
 import { conflict } from "../../../shared/errors";
 import { z } from "zod";
@@ -97,6 +100,7 @@ export class CommerceController {
       parse(request, body).requestId,
       false,
       parse(request, body).couponCode,
+      req.ip ?? "",
     );
   }
   @Post("public/stores/:slug/orders/:id/payment")
@@ -114,6 +118,7 @@ export class CommerceController {
       parse(request, body).requestId,
       true,
       parse(request, body).couponCode,
+      req.ip ?? "",
     );
   }
   @Get("stores/:slug/payments/:id") async readPayment(
@@ -275,6 +280,47 @@ export class IntegrationEventsController {
   ) {
     this.integrations.verify(req.rawBody, timestamp, signature);
     return this.commerce.event(parse(providerEventSchema, body), body);
+  }
+}
+@Controller("integrations/iyzico/callback")
+export class IyzicoCallbackController {
+  constructor(
+    private readonly integrations: IntegrationsService,
+    private readonly commerce: CommerceService,
+  ) {}
+  /**
+   * iyzico posts the shopper's browser here with a checkout token. The token is
+   * only used to re-query iyzico server-to-server; the posted form is not trusted.
+   */
+  @Post() async complete(
+    @Query("reference") reference: string | undefined,
+    @Body() body: unknown,
+    @Res() res: Response,
+  ) {
+    const referenceId = parse(idSchema, reference),
+      token = parse(
+        z.object({ token: z.string().trim().min(1).max(200) }).loose(),
+        body,
+      ).token;
+    const result = await this.integrations.paymentCallback(referenceId, token);
+    if (result.event) {
+      try {
+        const raw = Buffer.from(result.event.payload, "utf8");
+        this.integrations.verify(
+          raw,
+          result.event.timestamp,
+          result.event.signature,
+        );
+        const original: unknown = JSON.parse(result.event.payload);
+        await this.commerce.event(
+          parse(providerEventSchema, original),
+          original,
+        );
+      } catch {
+        // The reconciliation worker applies the same signed result shortly.
+      }
+    }
+    res.redirect(303, result.returnUrl);
   }
 }
 
